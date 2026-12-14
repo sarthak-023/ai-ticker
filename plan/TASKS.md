@@ -43,7 +43,7 @@ Checks are shell commands run from the repository root. `human` means a person a
 
 ## P2 — Ingest
 
-**In plain language:** build the readers that go out to the public AI sources every few minutes and bring back what is new. These are Hugging Face, GitHub, Hacker News, arXiv, the AI labs' blogs, OpenRouter and Reddit. Each one turns what it finds into the same simple shape: a "ticker" (the thing), "signals" (its numbers right now, such as stars or downloads) and "events" (something happened). Running a reader twice never creates duplicates.
+**In plain language:** build the readers that go out to the public AI sources every few minutes and bring back what is new. These are Hugging Face, GitHub, Hacker News, arXiv papers (via Hugging Face's daily papers), the AI labs' blogs, OpenRouter and Reddit. Each one turns what it finds into the same simple shape: a "ticker" (the thing), "signals" (its numbers right now, such as stars or downloads) and "events" (something happened). Running a reader twice never creates duplicates.
 
 ### P2.1 Core sources — `ingest`
 
@@ -53,7 +53,7 @@ Checks are shell commands run from the repository root. `human` means a person a
 | P2.1.2 | Hugging Face adapter | From the `hf_trending.json` fixture: tickers with sector from `pipeline_tag`, download/like signals, trend events | `backend/.venv/bin/python -m pytest -q backend/tests/test_hf.py` |
 | P2.1.3 | GitHub adapter | From the fixture: AI repos, star signals, release events; respects the rate-limit header | `backend/.venv/bin/python -m pytest -q backend/tests/test_github.py` |
 | P2.1.4 | Hacker News adapter | From the Algolia fixture: mention events linked to existing tickers by URL; points as a signal | `backend/.venv/bin/python -m pytest -q backend/tests/test_hn.py` |
-| P2.1.5 | arXiv + lab RSS adapter | From the feed fixtures: paper and release events; unknown feeds fail soft | `backend/.venv/bin/python -m pytest -q backend/tests/test_feeds.py` |
+| P2.1.5 | Papers + lab RSS adapter | From the fixtures: paper tickers with upvote signals (HF daily papers, which index arXiv) and lab release events from RSS; a broken feed fails soft | `backend/.venv/bin/python -m pytest -q backend/tests/test_feeds.py` |
 | P2.1.6 | OpenRouter adapter | From the fixture: new-model events and price signals | `backend/.venv/bin/python -m pytest -q backend/tests/test_openrouter.py` |
 | P2.1.7 | Reddit adapter | From the fixture: mention events from AI subreddits; skips cleanly with no credentials | `backend/.venv/bin/python -m pytest -q backend/tests/test_reddit.py` |
 | P2.1.8 | Ingest runner + live run | `ingest.py --all` runs every adapter, logs per-source counts, and one source failing doesn't stop the others. Live: ≥ 1 new row per enabled source | `backend/.venv/bin/python backend/scripts/ingest_live_check.py` |

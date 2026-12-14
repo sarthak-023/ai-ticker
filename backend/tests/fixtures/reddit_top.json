@@ -1,0 +1,15 @@
+{"_note": "Hand-written in Reddit's listing shape (anonymous JSON returned 403 on 2026-12-14; live runs need OAuth).",
+ "kind": "Listing", "data": {"children": [
+  {"kind": "t3", "data": {"id": "abc1", "subreddit": "LocalLLaMA", "title": "Qwen4-35B-A3B GGUF runs at 60 tok/s on a 4090",
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF", "permalink": "/r/LocalLLaMA/comments/abc1/x/",
+    "score": 1450, "num_comments": 320, "created_utc": 1797238800, "stickied": false}},
+  {"kind": "t3", "data": {"id": "abc2", "subreddit": "LocalLLaMA", "title": "New open TTS model beats everything I tried",
+    "url": "https://github.com/someone/open-tts", "permalink": "/r/LocalLLaMA/comments/abc2/y/",
+    "score": 610, "num_comments": 88, "created_utc": 1797235200, "stickied": false}},
+  {"kind": "t3", "data": {"id": "abc3", "subreddit": "LocalLLaMA", "title": "Weekly megathread",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/abc3/", "permalink": "/r/LocalLLaMA/comments/abc3/z/",
+    "score": 40, "num_comments": 900, "created_utc": 1797230000, "stickied": true}},
+  {"kind": "t3", "data": {"id": "abc4", "subreddit": "LocalLLaMA", "title": "Low score post",
+    "url": "https://example.com", "permalink": "/r/LocalLLaMA/comments/abc4/w/",
+    "score": 12, "num_comments": 3, "created_utc": 1797230000, "stickied": false}}
+ ]}}

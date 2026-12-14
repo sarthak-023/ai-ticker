@@ -12,6 +12,7 @@ A live stock-market-style terminal for AI models, tools and open-source repos, p
 - 2026-12-14: Ingest scheduling = GitHub Actions cron (or the local PM2 worker), **not** Vercel Cron: Hobby Vercel Cron allows once per day only (see Gap Analysis).
 - 2026-12-14: LLM (Claude Haiku 4.5) for one-liners + digest text only; optional, cached, rule-based fallback.
 - 2026-12-14: X/Twitter excluded (paid API).
+- 2026-12-14: Papers come from HF daily papers, not the raw arXiv RSS. The raw feed for cs.AI+CL+CV+LG had 858 papers in one day (measured), which would flood the tape and has no traction signal; HF daily papers are arXiv papers with upvotes.
 - 2026-12-14: **Compare feature added** (user request): every model page shows its peers side by side with all available benchmarks. Benchmarks come only from published sources, each labelled with its source, date and whether it is independent or self-reported. No mixing of scores run under different settings in one column.
 
 ## Sources
@@ -21,7 +22,7 @@ A live stock-market-style terminal for AI models, tools and open-source repos, p
 | GitHub | stars, star velocity, releases of AI repos | REST search + repo API (token) |
 | Hacker News | stories/points/comments mentioning AI items | Algolia `hn.algolia.com/api/v1` (no key) |
 | Reddit | posts in AI subreddits | JSON/OAuth API (assumed OK at low volume) |
-| arXiv | new cs.AI / cs.CL / cs.CV / cs.LG papers | export API / RSS |
+| Papers (arXiv) | arXiv papers picked for HF daily papers, with upvotes, linked repo and stars | `huggingface.co/api/daily_papers` (no key) |
 | Lab blogs | official releases | RSS where available |
 | OpenRouter | new models, prices | public models API |
 | Artificial Analysis | intelligence / coding / math indices, speed, latency, price; text-to-image ELO | free API (key), **attribution required** |
