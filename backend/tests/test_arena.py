@@ -17,7 +17,7 @@ def test_norm_and_variant():
     assert aliases.split_variant("Claude Opus 5.5 (High)") == ("Claude Opus 5.5", "High")
     assert aliases.norm("Claude Opus 5.5 (High)") == aliases.norm("Anthropic: Claude Opus 5.5") == "claudeopus5.5"
     assert aliases.norm("kling-4.0-20261103") == "kling4.0"
-    assert aliases.norm("google/gemini-3.8-flash-preview") == "gemini3.8flash"
+    assert aliases.norm("google/gemini-3.8-flash-preview") == "gemini3.8flashpreview"   # a preview is not the GA model
 
 
 def test_elo_rows_dated_per_arena(con):
