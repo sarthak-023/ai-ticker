@@ -6,7 +6,7 @@ added in the last 14 days ("New on OpenRouter").
 """
 from datetime import datetime, timedelta, timezone
 
-from app import store
+from app import sectors, store
 
 API = "https://openrouter.ai/api/v1/models"
 MAX_AGE = timedelta(days=14)
@@ -24,7 +24,7 @@ def sector_of(m):
         return "image"
     if "audio" in out and "text" not in out:
         return "audio"
-    return "code" if "coder" in m["id"] or "codex" in m["id"] else "llm"
+    return sectors.classify("model", m["id"], m.get("description") or "")
 
 
 def per_million(v):
@@ -37,7 +37,8 @@ def per_million(v):
 
 def ingest(con, raw, now):
     new = 0
-    models = raw.get("data", [])
+    # ':batch'/':free' variants and '~…-latest' aliases are the same models again; skip them.
+    models = [m for m in raw.get("data", []) if not m["id"].startswith("~") and ":" not in m["id"]]
     for m in models:
         tid = f"hf:{m['hugging_face_id']}" if m.get("hugging_face_id") else f"or:{m['id']}"
         name = m.get("name") or m["id"]

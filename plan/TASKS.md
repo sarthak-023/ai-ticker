@@ -60,7 +60,7 @@ Checks are shell commands run from the repository root. `human` means a person a
 
 ## P3 — Score and enrich
 
-**In plain language:** turn the raw numbers into a "price". For each item we look at how fast it is growing today (new stars, downloads, likes, mentions) compared with others in the same field, so a video model is compared with video models. That gives a score, its change over a day and a week, and "new listing" when something shows up for the first time. Then each item gets a sector label and a one-sentence plain-English description.
+**In plain language:** turn the raw numbers into a "price". For each item we look at how fast it is growing today (new stars, downloads, likes, mentions) compared with others in the same field, so a video model is compared with video models. That gives a score, its change over a day and a week, and "new listing" when something shows up for the first time. Then each item gets a sector label and a one-sentence plain-English description. (No source publishes past history: GitHub's stargazer-timestamp endpoint returned 404 on 2026-12-14, so charts fill up from our own runs.)
 
 ### P3.1 Momentum — `score`
 
@@ -68,7 +68,7 @@ Checks are shell commands run from the repository root. `human` means a person a
 | --- | --- | --- | --- |
 | P3.1.1 | Velocity + z-score per sector | On synthetic series, the expected ticker ranks first; a sector with one ticker doesn't divide by zero | `backend/.venv/bin/python -m pytest -q backend/tests/test_score.py` |
 | P3.1.2 | ch24 / ch7 + listing detection | Synthetic 8-day series give the hand-computed ch24/ch7; a first-time top-N entry creates exactly one `listing` event | `backend/.venv/bin/python -m pytest -q backend/tests/test_listing.py` |
-| P3.1.3 | Backfill | `backfill.py` seeds 7 days of history from the sources that expose it; charts get ≥ 2 points for ≥ 80% of tickers | `backend/.venv/bin/python -m pytest -q backend/tests/test_backfill.py` |
+| P3.1.3 | History from the schedule (no backfill source exists) | After two ingest+score runs an hour apart, every ticker seen in both has ≥ 2 score points, and cumulative metrics use the real delta instead of the age proxy | `backend/.venv/bin/python -m pytest -q backend/tests/test_history.py` |
 
 ### P3.2 Sector + one-liner — `enrich`
 

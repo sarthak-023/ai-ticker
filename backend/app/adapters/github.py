@@ -68,9 +68,9 @@ def ingest(con, raw, now):
     new = 0
     for name, r in repos.items():
         tid = f"gh:{name}"
-        sector = sectors.from_text(" ".join(r.get("topics") or []), r.get("description"), name)
+        sector = sectors.classify("repo", name, r.get("description") or "", r.get("topics") or [])
         store.upsert_ticker(
-            con, tid, kind="repo", name=name, sector="tools" if sector == "other" else sector,
+            con, tid, kind="repo", name=name, sector=sector,
             urls={"github": r["html_url"], **({"home": r["homepage"]} if r.get("homepage") else {})},
             source_ids={"github": name}, description=r.get("description") or "",
             licence=(r.get("license") or {}).get("spdx_id") or "", is_open=True, first_seen=r.get("created_at"))

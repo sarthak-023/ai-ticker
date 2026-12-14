@@ -1,0 +1,305 @@
+{
+"_note": "Held-out set: 50 different tickers from the dev DB, labelled by hand on 2026-12-14 AFTER the rules were tuned on sector_labels.json and BEFORE running the classifier on them.",
+"items": [
+{
+"id": "gh:vjg28/diy-reachy-mini",
+"kind": "repo",
+"description": "DIY Reachy Mini from generic parts you can buy anywhere: ~₹8,800 (~$93), no custom PCB",
+"label": "robotics"
+},
+{
+"id": "hf:spaces/ideogram-ai/ideogram-4.6",
+"kind": "space",
+"description": "Generate or edit images from text and reference photos",
+"label": "image"
+},
+{
+"id": "gh:savefimvasil/segsmith",
+"kind": "repo",
+"description": "Label thousands of photos locally with text prompts — SAM 3 masks cross-checked by OneFormer, export",
+"label": "image"
+},
+{
+"id": "gh:warpdotdev/open-factory-spec",
+"kind": "repo",
+"description": "Open Factory Spec is an open, declarative specification for building software factories.",
+"label": "code"
+},
+{
+"id": "gh:Golden-66/agentic-rag-kb",
+"kind": "repo",
+"description": "基于 Agentic RAG 的企业级智能知识库：混合检索 + Reranker + LangGraph Agent + SSE 流式问答",
+"label": "agents"
+},
+{
+"id": "or:openai/gpt-4.1-nano",
+"kind": "model",
+"description": "For tasks that demand low latency, GPT‑4.1 nano is the fastest and cheapest model in the GPT-4.1 ser",
+"label": "llm"
+},
+{
+"id": "gh:zjmdong/studypal",
+"kind": "repo",
+"description": "👆 Point at a step on paper, ask out loud, get a hint for that step. A nonintrusive multi-modal AI tu",
+"label": "tools"
+},
+{
+"id": "gh:RedRoman/Omni-H3",
+"kind": "repo",
+"description": "Official implementation of Omni-H3-Image: Constrained Foundation Priors Usher in a New Era of All-in",
+"label": "research"
+},
+{
+"id": "gh:lukendeasy/open-diagram",
+"kind": "repo",
+"description": "Python building blocks for dense architecture diagrams that check their own layout",
+"label": "tools"
+},
+{
+"id": "gh:tiborequiem/framelens",
+"kind": "repo",
+"description": "Explainable Machine Learning for News Media Bias Detection",
+"label": "other"
+},
+{
+"id": "gh:weiwoking/lingxi-rehab-agent",
+"kind": "repo",
+"description": "基于 ESP-Claw 与 ESP32-P4/S3 的硬件 Agent 驱动任务型脑卒中上肢康复系统，融合多模态感知、环境理解、康复评估、任务决策与自主执行。获 2026 全国大学生物联网设计竞赛国家",
+"label": "robotics"
+},
+{
+"id": "or:openai/gpt-5.1-codex-max",
+"kind": "model",
+"description": "GPT-5.1-Codex-Max is OpenAI’s latest agentic coding model, designed for long-running, high-context s",
+"label": "code"
+},
+{
+"id": "gh:VedanthR5/GUIDE",
+"kind": "repo",
+"description": "Error-guided masking for diffusion refinement of autoregressive drafts (arXiv:2612.16051).",
+"label": "research"
+},
+{
+"id": "gh:cumadale1982/echomere",
+"kind": "repo",
+"description": "Clone your own voice on your own PC: type text in about 60 languages and hear it in your voice, make",
+"label": "audio"
+},
+{
+"id": "hf:spaces/hugging-apps/bfs-best-face-swap",
+"kind": "space",
+"description": "Swap a person's head onto another image instantly",
+"label": "image"
+},
+{
+"id": "gh:mfulab/locker-flutter",
+"kind": "repo",
+"description": "Smart locker access (Flutter, Dart). A small Flutter project (Dart) for this. Opens a parcel locker ",
+"label": "other"
+},
+{
+"id": "gh:Molkaat/road-to-kaust",
+"kind": "repo",
+"description": "Every route into KAUST, with official apply links and verified deadlines.",
+"label": "other"
+},
+{
+"id": "gh:dmoliveira/scikit-learn-in-rust",
+"kind": "repo",
+"description": "Scikit-learn in Rust 🦀 | A personal, experimental machine learning project for learning by doing. Ex",
+"label": "other"
+},
+{
+"id": "or:google/gemini-3-pro-image-preview",
+"kind": "model",
+"description": "Nano Banana Pro is Google’s most advanced image-generation and editing model, built on Gemini 3 Pro.",
+"label": "image"
+},
+{
+"id": "gh:sybil-solutions/inference-optimisation-skill",
+"kind": "repo",
+"description": "Agent skill for hill-climbing local LLM serving speed (decode, speculative decoding, prefill, KV, st",
+"label": "agents"
+},
+{
+"id": "gh:lewislew666/Tesla-FSD-V15-Deployment-Attempt",
+"kind": "repo",
+"description": "Tesla FSD V15 Deployment Attempt — an independent, offline recreation of Reality View using real KIT",
+"label": "robotics"
+},
+{
+"id": "gh:SparkDiffusion-AR/SparkDiffusion-AR.github.io",
+"kind": "repo",
+"description": "Project page for SparkStreamer, a streaming audio-video generation model post-trained from MiniMax H",
+"label": "video"
+},
+{
+"id": "gh:TypeTyrantScheme/Gemini-Config-Checker-",
+"kind": "repo",
+"description": "Chain region scanner: find proxy configs that get you into Google AI Studio and Gemini (signed-in br",
+"label": "tools"
+},
+{
+"id": "gh:Gheubj/Adaptive",
+"kind": "repo",
+"description": "Open-source toolkit for local AI inference, hardware profiling, benchmarking, runtime management, an",
+"label": "tools"
+},
+{
+"id": "gh:DicSeek/gemlatch",
+"kind": "repo",
+"description": "Turn Gemini Web into a local Coding Agent or a 0-token-wait subagent for Claude Code, Cursor & Antig",
+"label": "code"
+},
+{
+"id": "gh:roboclockai/roboclock",
+"kind": "repo",
+"description": "RoboClock: A unified benchmark for time-aware robotic intelligence.",
+"label": "robotics"
+},
+{
+"id": "or:openai/gpt-5.6-cyber",
+"kind": "model",
+"description": "GPT-5.6 Cyber is OpenAI's purpose-trained cybersecurity model for approved defenders conducting auth",
+"label": "llm"
+},
+{
+"id": "gh:itsthecsguy/ratchet",
+"kind": "repo",
+"description": "Typecheck your skills. Turn CLAUDE.md, AGENTS.md, and SKILL.md guardrails into deterministic rules a",
+"label": "agents"
+},
+{
+"id": "gh:IgorAherne/Spellcast3d",
+"kind": "repo",
+"description": "Generate high-quality 3D assets. Fast \"image->3d->retopo->texture\" pipeline. For game devs with 8GB+",
+"label": "image"
+},
+{
+"id": "gh:Skywalker-yqz/ZoomLynx",
+"kind": "repo",
+"description": "ZoomLynx is a 4B visual reasoning agent for high-resolution images. With a single zoom tool, it lear",
+"label": "image"
+},
+{
+"id": "gh:hoodini/yuv-studio",
+"kind": "repo",
+"description": "The open-source video editor your AI agent can drive. Cut, caption (Hebrew + English), narrate and e",
+"label": "video"
+},
+{
+"id": "hf:spaces/webml-community/Qwen4-WebGPU",
+"kind": "space",
+"description": "Chat with Qwen 4 locally in your browser",
+"label": "llm"
+},
+{
+"id": "gh:Niruthiya04/echomind-voice-assistant",
+"kind": "repo",
+"description": "EchoMind: Local-First Voice Memory Assistant with Live Transcription and Private RAG",
+"label": "audio"
+},
+{
+"id": "gh:jiahuang-ai/PVI-DPO",
+"kind": "repo",
+"description": "PVI-DPO (AAAI 2027): perceptual video inpainting and object removal. One-command CLI, Python API and",
+"label": "video"
+},
+{
+"id": "or:typesafe/jev-router",
+"kind": "model",
+"description": "Jev Router picks the best model and reasoning effort for each request, balancing quality, speed, and",
+"label": "llm"
+},
+{
+"id": "or:x-ai/grok-4.5",
+"kind": "model",
+"description": "Grok 4.5 is a model from SpaceXSI with frontier performance on coding, knowledge work, and STEM.",
+"label": "llm"
+},
+{
+"id": "or:meta/muse-spark-1.2-contributor",
+"kind": "model",
+"description": "Muse Spark 1.2 contributor tier is a reasoning model from Meta designed for developers who want to s",
+"label": "llm"
+},
+{
+"id": "gh:LIUFelix2004/dsh-workbuddy",
+"kind": "repo",
+"description": "Import WorkBuddy accounts into DeepSeek Harness as model providers: one route per account, full mode",
+"label": "tools"
+},
+{
+"id": "gh:Im-xRay/KHKT27",
+"kind": "repo",
+"description": "KHKT27 (ViSEF 2027 -> Regeneron ISEF): Standalone TinyML computer vision running INT8 YOLOv8n on ESP",
+"label": "image"
+},
+{
+"id": "or:openrouter/auto-beta",
+"kind": "model",
+"description": "The experimental version of our Auto Router where we test new improvements. Use it to get the latest",
+"label": "llm"
+},
+{
+"id": "hf:spaces/ukisai/swift-qwen4-35b-countdown",
+"kind": "space",
+"description": "Display live countdown to Swift Qwen 4 35B release",
+"label": "other"
+},
+{
+"id": "gh:51bodila/awesome-chatgpt-trading",
+"kind": "repo",
+"description": "Two paths in one repo: learn quant trading from zero, or trade now with a team of AI trading agents ",
+"label": "agents"
+},
+{
+"id": "gh:hexsyro/kaggle-dress-rehearsal",
+"kind": "repo",
+"description": "Validation discipline for Kaggle: stratified CV, Grid vs Random vs Optuna, and a public/private lead",
+"label": "other"
+},
+{
+"id": "gh:sarvarbekabdupattoyev/dictator-win",
+"kind": "repo",
+"description": "Open-source Hermes AI agent for Windows. Control apps, files and Chrome, run in isolated Docker, sen",
+"label": "agents"
+},
+{
+"id": "gh:eternalyouthy/serum-finder",
+"kind": "repo",
+"description": "Offline VST3 plugin for Xfer Serum 1 & 2. Drop any audio sample to find matching presets in your loc",
+"label": "audio"
+},
+{
+"id": "gh:boraiks/circuitplan.com",
+"kind": "repo",
+"description": "Snap your schematic. Build it on a breadboard, step by step.",
+"label": "other"
+},
+{
+"id": "gh:Luban-Agents/Luban",
+"kind": "repo",
+"description": "Luban · 具身智能体框架 / Composable embodied agents with observable closed-loop execution.",
+"label": "robotics"
+},
+{
+"id": "gh:1lamech/ai-image-generator-prompts",
+"kind": "repo",
+"description": "AI Image Generator Prompts: Openly Available Prompt Corpus for Methodical Evaluation",
+"label": "image"
+},
+{
+"id": "gh:HumanoidDojo/HumanoidDojo-Benchmark",
+"kind": "repo",
+"description": "Official repository for HumanoidDojo: A Comprehensive Humanoid Loco-Manipulation Benchmark",
+"label": "robotics"
+},
+{
+"id": "gh:hi-harness/hi-harness",
+"kind": "repo",
+"description": "Turn Codex, Pi, or OpenClaw into a personal agent that remembers the plan and follows up for you.",
+"label": "agents"
+}
+]
+}

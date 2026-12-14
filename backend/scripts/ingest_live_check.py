@@ -27,7 +27,7 @@ with connect() as con:
     report = run(con)
     after = counts(con)
 print("rows before", before, "after", after)
-bad = [n for n, r in report.items() if not (r.get("ok") and (r.get("items", 0) > 0 or r.get("skipped")))]
+bad = [n for n, r in report.items() if n not in ("score", "enrich") and not (r.get("ok") and (r.get("items", 0) > 0 or r.get("skipped")))]
 if bad:
     sys.exit(f"FAIL: no data from {bad}")
 print("PASS: every enabled source returned data")

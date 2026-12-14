@@ -73,7 +73,7 @@ For each ticker and metric m (stars, downloads, likes, mentions):
 - **Rate limits and terms of service** (GitHub, Reddit). Mitigate with caching, tokens and low frequency.
 - **Matching the same item across sources** (an HF model and a GitHub repo for the same thing). v1 matches on exact URL links and explicit cross-references; fuzzy merging comes later.
 - **SSE on serverless** has time limits. The client reconnects, with polling as the fallback.
-- **Cold start**: charts are empty in week 1. Backfill whatever history the sources expose.
+- **Cold start**: no source exposes history. GitHub's stargazer list (`/repos/{r}/stargazers`) returned 404 for every repo tried on 2026-12-14, and HF has no download history. Charts fill from our own 10-minute runs; until a ticker has a 20-hour-old point, star/download/like velocity uses value ÷ age in days as a proxy.
 - **Benchmark trust:** self-reported numbers are often run under different settings. Label them, keep them separate from independent ones, and never average across sources.
 - **Licences:** AA requires attribution and Epoch is CC-BY. Both are credited in the footer and on the compare page.
 - **LLM cost**: one call per new ticker only, cached.

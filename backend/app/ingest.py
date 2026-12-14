@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 
 import httpx
 
+from app import enrich, score
 from app.adapters import feeds, github, hf, hn, openrouter, reddit
 from app.db import connect
 
@@ -38,6 +39,10 @@ def run(con, only=None, client=None, now=None):
         out["secs"] = round(time.monotonic() - t0, 1)
         report[name] = out
         print(f"{name:11s} {out}")
+    report["score"] = score.run(con, now)
+    print(f"{'score':11s} {report['score']}")
+    report["enrich"] = enrich.run(con)
+    print(f"{'enrich':11s} {report['enrich']}")
     return report
 
 

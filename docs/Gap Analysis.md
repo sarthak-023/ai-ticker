@@ -16,7 +16,7 @@ Checked 2026-12-14 with web search. The project is new (empty repo), so "current
 | Feeds | — | — | — | `feedparser` for RSS/arXiv (one small dependency). |
 | Charts | — | — | avoid heavy | Hand-rolled SVG sparklines/line charts. No chart library in v1. |
 | Styling | — | — | — | Tailwind (comes with create-next-app). No component kit. |
-| LLM | none | Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) | optional | `anthropic` SDK. Only used if `ANTHROPIC_API_KEY` is set. |
+| LLM | none | Claude Haiku 4.5 (`claude-haiku-4-5`) | optional | `anthropic` SDK. Only used if `ANTHROPIC_API_KEY` is set. |
 | Benchmark data | — | AA free API (attribution); Arena HF dataset; Epoch CSV (CC-BY) | new | Read the Arena dataset as JSON over HF's dataset viewer API, and Epoch's CSV with stdlib `csv`. **No `datasets`/`pandas`/`pyarrow` dependency.** |
 | Tests | — | — | — | pytest + recorded JSON fixtures per adapter. Playwright via agent-browser for UI checks. |
 

@@ -14,8 +14,9 @@ def raw():
 
 def test_models_prices_and_new(con):
     r = openrouter.ingest(con, raw(), NOW)
-    assert r["items"] == 40 and r["new_events"] > 0
+    assert r["items"] == 23 and r["new_events"] > 0          # 40 in the fixture, 17 are :batch/~latest aliases
     assert openrouter.ingest(con, raw(), NOW)["new_events"] == 0
+    assert con.execute("SELECT count(*) AS n FROM tickers WHERE id LIKE '%:batch' OR id LIKE 'or:~%'").fetchone()["n"] == 0
     t = con.execute("SELECT * FROM tickers WHERE id='or:openai/gpt-6.3-astra'").fetchone()
     assert t["sector"] == "llm" and t["is_open"] is False
     p = {s["metric"]: s["value"] for s in con.execute(

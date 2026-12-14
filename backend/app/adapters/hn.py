@@ -35,7 +35,7 @@ def ingest(con, raw, now):
         if tid:
             name = tid.split(":", 1)[1].removeprefix("datasets/").removeprefix("spaces/")
             store.upsert_ticker(con, tid, kind="repo" if tid.startswith("gh:") else "model", name=name,
-                                sector=sectors.from_text(h["title"], name),
+                                sector=sectors.classify("repo" if tid.startswith("gh:") else "model", name, h["title"]),
                                 urls={"github" if tid.startswith("gh:") else "hf": url})
             points[tid] += h.get("points") or 0
         new += store.add_event(con, f"hn:{h['objectID']}", ticker_id=tid, type="mention",

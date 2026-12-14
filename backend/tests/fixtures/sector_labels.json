@@ -1,0 +1,605 @@
+{
+"_note": "100 tickers sampled from the dev DB on 2026-12-14 (GitHub repos, HF spaces, OpenRouter models), labelled by hand from name + description before tuning the rules.",
+"items": [
+{
+"id": "gh:Manevoappraise/TanStack-AI-SDK",
+"kind": "repo",
+"description": "TanStack AI is a type-safe TypeScript SDK for building provider-agnostic streaming chat, agents, and multimoda",
+"label": "tools"
+},
+{
+"id": "gh:WindGatorRise37/Gemini-Config-Checker-",
+"kind": "repo",
+"description": "Chain region scanner: find proxy configs that get you into Google AI Studio and Gemini (signed-in browser chec",
+"label": "tools"
+},
+{
+"id": "or:anthropic/claude-opus-5.5:batch",
+"kind": "model",
+"description": "Claude Opus 5.5 is Anthropic's flagship model for demanding reasoning, coding, and long-horizon agentic work, ",
+"label": "llm"
+},
+{
+"id": "or:google/gemini-3.7-flash",
+"kind": "model",
+"description": "Gemini 3.7 Flash is a multimodal model from Google for fast agentic workflows, coding, and complex multi-step ",
+"label": "llm"
+},
+{
+"id": "or:meta/muse-spark-1.3",
+"kind": "model",
+"description": "Muse Spark 1.3 is a multimodal reasoning model from Meta for long-running agentic, multi-agent, and coding wor",
+"label": "llm"
+},
+{
+"id": "gh:Haruhi764/OmniCAD-Skill",
+"kind": "repo",
+"description": "Evidence-driven 2D CAD drafting and QA for editable DXF, AutoCAD DWG, and PDF",
+"label": "agents"
+},
+{
+"id": "gh:Echoxiawan/Astra",
+"kind": "repo",
+"description": "Astra: open-source AI mobile UI automation testing. Write natural-language test cases, run them with AI on rea",
+"label": "agents"
+},
+{
+"id": "or:openrouter/auto-code",
+"kind": "model",
+"description": "Auto Code is OpenRouter’s router built specifically for coding agents and harnesses. It uses the same routing ",
+"label": "code"
+},
+{
+"id": "gh:ilia-chelak/SDFleap",
+"kind": "repo",
+"description": "Official code release for SDFleap: Neural SDF Just Needs a Good Start",
+"label": "research"
+},
+{
+"id": "or:bytedance-seed/seed-2.0-lite",
+"kind": "model",
+"description": "Seed-2.0-Lite is a versatile, cost‑efficient enterprise workhorse that delivers strong multimodal and agent ca",
+"label": "llm"
+},
+{
+"id": "gh:wzc520pyfm/open-intelligent-ui",
+"kind": "repo",
+"description": "Intelligent Generative UI without a component catalog — the model builds pages on UI SDK and DESIGN.md.",
+"label": "tools"
+},
+{
+"id": "gh:ombralabs/ombra",
+"kind": "repo",
+"description": "Official Ombra SDKs — stealth browser automation for Python, Node.js, .NET, Java, Go, PHP, Ruby and Rust.",
+"label": "agents"
+},
+{
+"id": "gh:Neighborc/eeg-diffusion",
+"kind": "repo",
+"description": "Conditional 1D diffusion for EEG artifact removal, benchmarked on a leakage-checked split against wavelet and ",
+"label": "research"
+},
+{
+"id": "hf:spaces/baidu/Unlimited-SVG",
+"kind": "space",
+"description": "Generate editable SVGs from uploaded images",
+"label": "image"
+},
+{
+"id": "gh:fluyeporlaweb/ai-agent-tools",
+"kind": "repo",
+"description": "Curated directory of open-source AI tools for marketing and agents: MCP servers, skills, SDKs and workflows fo",
+"label": "agents"
+},
+{
+"id": "or:bytedance-seed/seed-2.0-mini",
+"kind": "model",
+"description": "Seed-2.0-mini targets latency-sensitive, high-concurrency, and cost-sensitive scenarios, emphasizing fast resp",
+"label": "llm"
+},
+{
+"id": "gh:borealisalastor-byte/ai-vision-lab",
+"kind": "repo",
+"description": "Vestra: detect 191 everyday objects in any photo, entirely in your browser. YOLO-World + ONNX Runtime Web.",
+"label": "image"
+},
+{
+"id": "or:google/gemini-3.1-flash-image-preview",
+"kind": "model",
+"description": "Gemini 3.1 Flash Image Preview, a.k.a. \"Nano Banana 2,\" is Google’s latest state of the art image generation a",
+"label": "image"
+},
+{
+"id": "hf:spaces/Daankular/qwen-image-2.1-uncensored-aio-loras",
+"kind": "space",
+"description": "Generate or edit images from text and reference photos",
+"label": "image"
+},
+{
+"id": "gh:MassLab-SII/WorldAAKit",
+"kind": "repo",
+"description": "WorldAA's unified evaluation toolkit for world models, spanning visual understanding, video generation, intera",
+"label": "research"
+},
+{
+"id": "gh:meka-im/google-trends-for-agent",
+"kind": "repo",
+"description": "Open-source (MIT) pytrends alternative for AI agents, CLI & MCP — calibrated daily search volume via 59 Google",
+"label": "agents"
+},
+{
+"id": "or:google/gemini-3.5-flash",
+"kind": "model",
+"description": "Gemini 3.5 Flash is Google's high-efficiency multimodal model, bringing near-Pro level coding and reasoning at",
+"label": "llm"
+},
+{
+"id": "gh:Johnson-Durui/ApexCluster",
+"kind": "repo",
+"description": "ApexCluster v2.0 — Local-First Multi-Lab Agent Command OS: 6 Frontier Labs, Fabel DAG, Git Worktrees, Split Di",
+"label": "agents"
+},
+{
+"id": "gh:nyosegawa/irodori-cpu",
+"kind": "repo",
+"description": "CPU だけで動く Irodori-TTS 向けの高速ランタイム。Muse でも使えます / A fast CPU-only runtime for Irodori-TTS v5 that works on Muse",
+"label": "audio"
+},
+{
+"id": "or:aion-labs/aion-3.5",
+"kind": "model",
+"description": "Aion 3.5 is a multi-model roleplaying and storytelling system from AionLabs, built on the GLM family of models",
+"label": "llm"
+},
+{
+"id": "or:perplexity/sonar",
+"kind": "model",
+"description": "Sonar is lightweight, affordable, fast, and simple to use — now featuring citations and the ability to customi",
+"label": "llm"
+},
+{
+"id": "or:google/lyria-3-pro-preview",
+"kind": "model",
+"description": "Full-length songs are priced at $0.08 per song. Lyria 3 is Google's family of music generation models, availab",
+"label": "audio"
+},
+{
+"id": "or:qwen/qwen3.7-plus",
+"kind": "model",
+"description": "Qwen3.7-Plus is a cost-effective model in Alibaba's Qwen3.7 series. It supports text and image input with text",
+"label": "llm"
+},
+{
+"id": "or:openai/gpt-5.6-terra-pro",
+"kind": "model",
+"description": "GPT-5.6 Terra Pro is the same underlying model as [GPT-5.6 Terra](https://openrouter.ai/openai/gpt-5.6-terra),",
+"label": "llm"
+},
+{
+"id": "gh:wetwaferworks/NanoTensorStreamEngine-o2",
+"kind": "repo",
+"description": "NTSE-o2, release 0.3.0: pure C engine packing LLMs into .nq2 files at 4, 6, and 8 bits and streaming them so o",
+"label": "llm"
+},
+{
+"id": "or:google/gemini-3.6-flash",
+"kind": "model",
+"description": "Gemini 3.6 Flash is a high-efficiency model from Google for coding, agentic workflows, and web and app develop",
+"label": "llm"
+},
+{
+"id": "gh:PatrolNinjaVelocity/AI-SDK-App-Toolkit",
+"kind": "repo",
+"description": "AI SDK helps TypeScript developers build provider-agnostic AI applications, generative interfaces, and agents.",
+"label": "tools"
+},
+{
+"id": "or:~openai/gpt-astra-latest",
+"kind": "model",
+"description": "This model always redirects to the latest model in the GPT Astra family.",
+"label": "llm"
+},
+{
+"id": "or:upstage/solar-mini-4-5",
+"kind": "model",
+"description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture wit",
+"label": "llm"
+},
+{
+"id": "gh:priyankavergadia/fde-cookbook",
+"kind": "repo",
+"description": "How to become a top 1% Forward Deployed Engineer: 30 AI system design recipes with runnable apps (one a day, 1",
+"label": "other"
+},
+{
+"id": "gh:OrrrGE/autoRecording",
+"kind": "repo",
+"description": "A Claude Code skill that records, renders and narrates polished demo videos of web apps.",
+"label": "agents"
+},
+{
+"id": "or:openai/gpt-audio",
+"kind": "model",
+"description": "The gpt-audio model is OpenAI's first generally available audio model. The new snapshot features an upgraded d",
+"label": "audio"
+},
+{
+"id": "or:mistralai/codestral-2508",
+"kind": "model",
+"description": "Mistral's cutting-edge language model for coding released end of July 2025. Codestral specializes in low-laten",
+"label": "code"
+},
+{
+"id": "or:google/gemini-3-pro-image",
+"kind": "model",
+"description": "Nano Banana Pro is Google’s most advanced image-generation and editing model, built on Gemini 3 Pro. It extend",
+"label": "image"
+},
+{
+"id": "or:openai/gpt-5.2-chat",
+"kind": "model",
+"description": "GPT-5.2 Chat (AKA Instant) is the fast, lightweight member of the 5.2 family, optimized for low-latency chat w",
+"label": "llm"
+},
+{
+"id": "gh:ibrahimrifats/learn-quran-with-ai",
+"kind": "repo",
+"description": "An open-source, AI-powered Quran learning platform designed to make Quranic study accessible, interactive, and",
+"label": "tools"
+},
+{
+"id": "gh:masis-ai/masis-dub",
+"kind": "repo",
+"description": "Open-source AI video dubbing: translate any video into 600+ languages in the original voices. Runs locally, wi",
+"label": "video"
+},
+{
+"id": "or:mistralai/codestral-2508:batch",
+"kind": "model",
+"description": "Mistral's cutting-edge language model for coding released end of July 2025. Codestral specializes in low-laten",
+"label": "code"
+},
+{
+"id": "or:writer/palmyra-x5",
+"kind": "model",
+"description": "Palmyra X5 is Writer's most advanced model, purpose-built for building and scaling AI agents across the enterp",
+"label": "llm"
+},
+{
+"id": "or:upstage/solar-pro-4-contributor",
+"kind": "model",
+"description": "Solar Pro 4 Contributor is the same Solar Pro 4 model from Upstage, offered at a lower rate in exchange for al",
+"label": "llm"
+},
+{
+"id": "gh:ShenhanQian/Flow4RT",
+"kind": "repo",
+"description": "Official repo for \"Flow4RT: Seeing Motion through Geometry\"",
+"label": "research"
+},
+{
+"id": "gh:heynomads/twelve-tts",
+"kind": "repo",
+"description": "Long-form speech in any voice: describe it, clone it, or invent it in 31 languages. Open weights, every take c",
+"label": "audio"
+},
+{
+"id": "or:relace/relace-apply-3",
+"kind": "model",
+"description": "Relace Apply 3 is a specialized code-patching LLM that merges AI-suggested edits straight into your source fil",
+"label": "code"
+},
+{
+"id": "or:openai/gpt-5.2-pro",
+"kind": "model",
+"description": "GPT-5.2 Pro is OpenAI’s most advanced model, offering major improvements in agentic coding and long context pe",
+"label": "llm"
+},
+{
+"id": "gh:RoboticsResearchHubVN/instantACP",
+"kind": "repo",
+"description": "Humanoid parkour & goal reaching for the Unitree G1: attention-based contact planning with whole-body control,",
+"label": "robotics"
+},
+{
+"id": "or:minimax/minimax-m4",
+"kind": "model",
+"description": "MiniMax M4 is a flagship open-weight multimodal reasoning model from MiniMax, with 66B active / 2.74T total pa",
+"label": "llm"
+},
+{
+"id": "gh:farhanshn/spam",
+"kind": "repo",
+"description": "An end-to-end Machine Learning project for email spam detection using the Spambase dataset. Includes explorato",
+"label": "other"
+},
+{
+"id": "or:openai/gpt-4.1",
+"kind": "model",
+"description": "GPT-4.1 is a flagship large language model optimized for advanced instruction following, real-world software e",
+"label": "llm"
+},
+{
+"id": "gh:AetherLabsAI/GameAnything",
+"kind": "repo",
+"description": "Turn anything your like (photos, videos, novels, films, memories) into worlds you can play in games you love. ",
+"label": "tools"
+},
+{
+"id": "gh:cookllm/AI-PhD-Internships-2027",
+"kind": "repo",
+"description": "AI and ML research internships that require or prefer a PhD, for Summer 2027 and off-cycle terms. Updated dail",
+"label": "other"
+},
+{
+"id": "or:openai/gpt-4o-mini",
+"kind": "model",
+"description": "GPT-4o mini is OpenAI's newest model after [GPT-4 Omni](/models/openai/gpt-4o), supporting both text and image",
+"label": "llm"
+},
+{
+"id": "gh:wahidmukhtar76/stable-diffusion-guide",
+"kind": "repo",
+"description": "Stable Diffusion Guide: A Well-Researched, Honest, and Explored Overview",
+"label": "image"
+},
+{
+"id": "or:morph/morph-v3-large",
+"kind": "model",
+"description": "Morph's high-accuracy apply model for complex code edits. ~4,500 tokens/sec with 98% accuracy for precise code",
+"label": "code"
+},
+{
+"id": "or:~anthropic/claude-opus-latest",
+"kind": "model",
+"description": "This model always redirects to the latest model in the Claude Opus family.",
+"label": "llm"
+},
+{
+"id": "gh:QuantFunc/Quantfunc-Python-SDK",
+"kind": "repo",
+"description": "Official Python SDK for the QuantFunc inference engine — drop-in acceleration for Krea-2, Qwen-Image-2.1, LTX-",
+"label": "tools"
+},
+{
+"id": "gh:nyosegawa/hukikae",
+"kind": "repo",
+"description": "Dub a whole video into another language: script, casting, voices, mix and lip sync. MIT licensed.",
+"label": "video"
+},
+{
+"id": "gh:watchingyourback1/ai-video-pricing-index",
+"kind": "repo",
+"description": "AI video pricing data and MCP tools for HappyWan, Seedance 2.5, Kling 4.0 and Wan 3.0. Compare US subscription",
+"label": "video"
+},
+{
+"id": "gh:Hiwonder/wonderduck",
+"kind": "repo",
+"description": "Open-source 15-DOF bipedal robot duck: Rust onboard control stack, dual-brain RK3566 + AT32 runtime, and ONNX ",
+"label": "robotics"
+},
+{
+"id": "gh:FareedKhan-dev/thirty-agents",
+"kind": "repo",
+"description": "Thirty AI agent architectures, each built on the production problem it exists for and tested against the simpl",
+"label": "agents"
+},
+{
+"id": "gh:Visionbeyondtrack/Gemini-Config-Checker-",
+"kind": "repo",
+"description": "Chain region scanner: find proxy configs that get you into Google AI Studio and Gemini (signed-in browser chec",
+"label": "tools"
+},
+{
+"id": "or:openai/gpt-6.3-astra:batch",
+"kind": "model",
+"description": "GPT-6.3 Astra is the flagship model in the GPT-6.3 series from OpenAI, built for the hardest work. It is suite",
+"label": "llm"
+},
+{
+"id": "gh:HuaTechnology/huakuo-valorant-yolo-aim-helper",
+"kind": "repo",
+"description": "Real-time closed-loop aim helper: capture card → YOLO/ONNX → Kalman tracking → latency-compensated control → E",
+"label": "image"
+},
+{
+"id": "or:google/gemini-4-neon:batch",
+"kind": "model",
+"description": "Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic wor",
+"label": "llm"
+},
+{
+"id": "gh:AzureRossi/Awesome-Code-World-Model",
+"kind": "repo",
+"description": "Curated papers and resources on Code World Models.",
+"label": "research"
+},
+{
+"id": "gh:HAL-XP/halxp-voice-gamemaster",
+"kind": "repo",
+"description": "A voiced AI game master for tabletop RPG nights at home: Claude runs the game, speaks every NPC, and keeps the",
+"label": "agents"
+},
+{
+"id": "gh:sol1560/Captae",
+"kind": "repo",
+"description": "Local media downloader and library for macOS, Windows and Linux, with a browser extension and an MCP server fo",
+"label": "tools"
+},
+{
+"id": "gh:xintu1314/screenbench",
+"kind": "repo",
+"description": "Multi-Screen UI Design Systems & Local MCP Visual Workbench for Claude Code, Cursor, Codex & Antigravity.",
+"label": "code"
+},
+{
+"id": "gh:yijiejiang/kaogong-school",
+"kind": "repo",
+"description": "本地优先的考公（公务员考试 / 国考 / 省考）多智能体 AI 学习系统：资料解析、知识挖掘、技能地图、RAG 问答、AI 出卷改卷与学情闭环。Self-hosted AI tutor for Chinese civil",
+"label": "agents"
+},
+{
+"id": "gh:InferX-Open-Inference-Team/InferVK",
+"kind": "repo",
+"description": "Diffusion, audio and language-model inference on a hand-written Vulkan compute engine - no PyTorch, no CUDA, n",
+"label": "tools"
+},
+{
+"id": "gh:WharfBoulderColander/Gemini-Config-Checker-",
+"kind": "repo",
+"description": "Chain region scanner: find proxy configs that get you into Google AI Studio and Gemini (signed-in browser chec",
+"label": "tools"
+},
+{
+"id": "or:meta/muse-wonder",
+"kind": "model",
+"description": "Muse Wonder is a frontier reasoning model from Meta, designed for complex personal and professional agentic ta",
+"label": "llm"
+},
+{
+"id": "or:anthropic/claude-fable-5",
+"kind": "model",
+"description": "Claude Fable 5 is a Mythos-class model from Anthropic, built for autonomous knowledge work and coding. It supp",
+"label": "llm"
+},
+{
+"id": "gh:Lunovei/WordCard",
+"kind": "repo",
+"description": "изучение английского языка, обучение английскому, английские слова, английская лексика, учить слова, слова по ",
+"label": "other"
+},
+{
+"id": "gh:GTLIDAR/ImitationLab",
+"kind": "repo",
+"description": "Train whole-body motion trackers for the Unitree G1 in Isaac Lab with Newton/MJWarp",
+"label": "robotics"
+},
+{
+"id": "or:google/gemini-4-neon",
+"kind": "model",
+"description": "Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic wor",
+"label": "llm"
+},
+{
+"id": "or:~z-ai/glm-latest:free",
+"kind": "model",
+"description": "This model always redirects to the latest GLM model from Z.ai.",
+"label": "llm"
+},
+{
+"id": "gh:di37/animated-machine-learning-algorithm",
+"kind": "repo",
+"description": "Watch scikit-learn models learn and predict: live training and inference animations, narrated lessons and Mani",
+"label": "other"
+},
+{
+"id": "gh:yanfei0725/PyraGate-VLM-Project-Sakiko-",
+"kind": "repo",
+"description": "PyraGate-VLM（Project Sakiko）— 3.653B SDS 单-双-单 3D DiT 视频流匹配骨干：共享 stem 8 / 非对称双链核心 12（S+R）/ 共享 tail 8；教师式 AdaLN",
+"label": "video"
+},
+{
+"id": "gh:synvia-corp/Open-Higgsfield",
+"kind": "repo",
+"description": "Free, open-source alternative to Higgsfield: AI image, video and audio studio with 240+ models (Seedance, Klin",
+"label": "video"
+},
+{
+"id": "gh:ianhequn/agent-home-robot-hub",
+"kind": "repo",
+"description": "Embodied Feedback Harness v0.1 and sensor-onboarding Skill for a ROS 2 embodied home robot project",
+"label": "robotics"
+},
+{
+"id": "gh:QuantGeekDev/awesome-ai-archviz",
+"kind": "repo",
+"description": "A curated list of open-source and source-available AI tools for architectural visualization: photo → plan → 3D",
+"label": "image"
+},
+{
+"id": "gh:Dayaalamfarab1/open-higgsfield-ai-generator",
+"kind": "repo",
+"description": "Open Higgsfield AI Generator: Unified AI Image and Video Creation",
+"label": "video"
+},
+{
+"id": "or:openai/gpt-4o-2024-11-20",
+"kind": "model",
+"description": "The 2024-11-20 version of GPT-4o offers a leveled-up creative writing ability with more natural, engaging, and",
+"label": "llm"
+},
+{
+"id": "or:google/gemini-3.5-flash-lite:batch",
+"kind": "model",
+"description": "Gemini 3.5 Flash Lite is a high-efficiency model from Google with upgraded agentic capabilities. It is suited ",
+"label": "llm"
+},
+{
+"id": "or:openai/gpt-5.6-sol-pro:batch",
+"kind": "model",
+"description": "GPT-5.6 Sol Pro is the same underlying model as [GPT-5.6 Sol](https://openrouter.ai/openai/gpt-5.6-sol), serve",
+"label": "llm"
+},
+{
+"id": "or:openai/gpt-6-luna-pro:batch",
+"kind": "model",
+"description": "GPT-6 Luna Pro is the same underlying model as [GPT-6 Luna](https://openrouter.ai/openai/gpt-6-luna), served w",
+"label": "llm"
+},
+{
+"id": "or:anthropic/claude-opus-5:batch",
+"kind": "model",
+"description": "Claude Opus 5 is Anthropic’s flagship model for demanding reasoning, coding, and long-horizon agentic work. It",
+"label": "llm"
+},
+{
+"id": "gh:erkamyaman/rust-anything",
+"kind": "repo",
+"description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, J",
+"label": "code"
+},
+{
+"id": "or:anthropic/claude-haiku-4.5:batch",
+"kind": "model",
+"description": "Claude Haiku 4.5 is Anthropic’s fastest and most efficient model, delivering near-frontier intelligence at a f",
+"label": "llm"
+},
+{
+"id": "gh:matheusmongarde/zapflow",
+"kind": "repo",
+"description": "🤖 Seu WhatsApp virou CRM. Grátis e open source: atendimento, funil Kanban, Pix, agenda e agentes de IA (Claude",
+"label": "agents"
+},
+{
+"id": "or:google/gemini-3.8-flash:batch",
+"kind": "model",
+"description": "Gemini 3.8 Flash is Google's most intelligent Flash model with significant gains from 3.7 Flash across softwar",
+"label": "llm"
+},
+{
+"id": "gh:andrewtab4-commits/LSLM",
+"kind": "repo",
+"description": "LSLM — Logical Small Language Model: reasons and talks, looks facts up in swappable on-disk knowledge packs an",
+"label": "llm"
+},
+{
+"id": "or:~openai/gpt-sol-latest",
+"kind": "model",
+"description": "This model always redirects to the latest model in the GPT Sol family.",
+"label": "llm"
+},
+{
+"id": "gh:LVultimatefun/DDBR",
+"kind": "repo",
+"description": "Open-source VLM trajectory QC, splice-safe curation, BAFT 2D tracking, and bilingual NLE Studio for LeRobot / ",
+"label": "robotics"
+},
+{
+"id": "or:amazon/nova-lite-v1",
+"kind": "model",
+"description": "Amazon Nova Lite 1.0 is a very low-cost multimodal model from Amazon that focused on fast processing of image,",
+"label": "llm"
+}
+]
+}

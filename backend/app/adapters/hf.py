@@ -34,8 +34,8 @@ def ingest(con, raw, now):
         if rt == "dataset":
             sector = "datasets"
         elif rt == "space":
-            sector = sectors.from_text(d.get("title"), d.get("ai_short_description"), d.get("ai_category"), repo)
-            sector = "tools" if sector == "other" else sector
+            sector = sectors.classify("space", repo, " ".join(filter(None, [d.get("title"), d.get("ai_short_description"),
+                                                                          d.get("ai_category")])))
         else:
             sector = sectors.from_hf(d.get("pipeline_tag"), repo)
         url = f"https://huggingface.co/{PREFIX[rt]}{repo}"
