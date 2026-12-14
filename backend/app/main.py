@@ -1,9 +1,237 @@
-"""ai-ticker API: a live market terminal for AI models, tools and repos."""
-from fastapi import FastAPI
+"""ai-ticker API: a live market terminal for AI models, tools and repos.
 
-app = FastAPI(title="ai-ticker", version="0.1.0")
+Every number the API returns carries where it came from and when (source + ts/as_of)."""
+import hmac
+import json
+import os
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
+
+from app import compare as compare_mod
+from app import peers as peers_mod
+
+pool = None
+
+
+@asynccontextmanager
+async def lifespan(app):
+    global pool
+    if os.environ.get("DATABASE_URL"):
+        pool = ConnectionPool(os.environ["DATABASE_URL"], min_size=1, max_size=8,
+                              kwargs={"row_factory": dict_row, "autocommit": True}, open=True)
+    yield
+    if pool:
+        pool.close()
+
+
+app = FastAPI(title="ai-ticker", version="0.1.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","), allow_methods=["GET"])
+
+
+def db():
+    if pool is None:
+        raise HTTPException(503, "database not configured")
+    with pool.connection() as con:
+        yield con
+
+
+def stream_db():
+    """A factory of short-lived connections for long-running streams (one per poll, not one per stream)."""
+    if pool is None:
+        raise HTTPException(503, "database not configured")
+    return pool.connection
+
+
+BOARD_SQL = {
+    "top": "score IS NOT NULL ORDER BY score DESC",
+    "gainers": "ch24 IS NOT NULL AND ch24 > 0 ORDER BY ch24 DESC",
+    "losers": "ch24 IS NOT NULL AND ch24 < 0 ORDER BY ch24 ASC",
+    "new": "id IN (SELECT ticker_id FROM events WHERE type='listing' AND ts > now() - interval '7 days') ORDER BY score DESC NULLS LAST",
+    "talked": """id IN (SELECT ticker_id FROM events WHERE type='mention' AND ts > now() - interval '2 days')
+                 ORDER BY (SELECT count(*) FROM events e WHERE e.ticker_id=tickers.id AND e.type='mention'
+                           AND e.ts > now() - interval '2 days') DESC, score DESC NULLS LAST""",
+}
+TICKER_COLS = "id, kind, sector, name, urls, oneliner, licence, is_open, first_seen, score, ch24, ch7, updated_at"
 
 
 @app.get("/health")
 def health():
     return {"ok": True}
+
+
+@app.get("/tape")
+def tape(since: str | None = None, limit: int = Query(50, le=200), type: str | None = None, sector: str | None = None,
+         con=Depends(db)):
+    q = """SELECT e.id, e.type, e.title, e.url, e.source, e.ts, e.ticker_id, t.name AS ticker_name, t.sector
+           FROM events e LEFT JOIN tickers t ON t.id = e.ticker_id WHERE true"""
+    args = []
+    if since:
+        q += " AND e.ts > %s"; args.append(since)
+    if type:
+        q += " AND e.type = %s"; args.append(type)
+    if sector:
+        q += " AND t.sector = %s"; args.append(sector)
+    q += " ORDER BY e.ts DESC, e.id LIMIT %s"; args.append(limit)
+    return {"events": con.execute(q, args).fetchall()}
+
+
+CACHE_TTL = 60.0
+_cache = {}
+
+
+def cached(key, compute):
+    hit = _cache.get(key)
+    if hit and time.monotonic() - hit[0] < CACHE_TTL:
+        return hit[1]
+    value = compute()
+    _cache[key] = (time.monotonic(), value)
+    return value
+
+
+@app.get("/boards/{kind}")
+def board(kind: str, sector: str | None = None, limit: int = Query(20, le=100), con=Depends(db)):
+    if kind not in BOARD_SQL:
+        raise HTTPException(404, f"board must be one of {sorted(BOARD_SQL)}")
+    return cached(("board", kind, sector, limit), lambda: _board(con, kind, sector, limit))
+
+
+def _board(con, kind, sector, limit):
+    where, order = BOARD_SQL[kind].split(" ORDER BY ", 1)
+    args = []
+    if sector:
+        where += " AND sector = %s"; args.append(sector)
+    rows = con.execute(f"SELECT {TICKER_COLS} FROM tickers WHERE {where} ORDER BY {order} LIMIT %s", [*args, limit]).fetchall()
+    as_of = con.execute("SELECT max(ts) AS t FROM signals WHERE metric='score'").fetchone()["t"]
+    return {"board": kind, "sector": sector, "as_of": as_of, "source": "ai-ticker momentum score", "tickers": rows}
+
+
+@app.get("/sectors")
+def sectors(con=Depends(db)):
+    return {"sectors": con.execute(
+        """SELECT sector, count(*) AS tickers, round(avg(score)::numeric, 3) AS avg_score,
+                  round(avg(ch24)::numeric, 3) AS avg_ch24,
+                  (array_agg(id ORDER BY score DESC NULLS LAST))[1] AS leader
+           FROM tickers GROUP BY sector ORDER BY count(*) DESC""").fetchall()}
+
+
+@app.get("/search")
+def search(q: str = Query(min_length=2), limit: int = Query(20, le=50), con=Depends(db)):
+    like = f"%{q}%"
+    return {"tickers": con.execute(
+        f"""SELECT {TICKER_COLS} FROM tickers WHERE name ILIKE %s OR id ILIKE %s OR oneliner ILIKE %s
+            ORDER BY (name ILIKE %s) DESC, score DESC NULLS LAST LIMIT %s""", (like, like, like, q + "%", limit)).fetchall()}
+
+
+@app.get("/tickers/{tid:path}/peers")
+def ticker_peers(tid: str, n: int = Query(5, le=12), con=Depends(db)):
+    return {"ticker": tid, "peers": peers_mod.peers(con, tid, n)}
+
+
+@app.get("/tickers/{tid:path}")
+def ticker(tid: str, days: int = Query(7, le=30), con=Depends(db)):
+    t = con.execute(f"SELECT {TICKER_COLS} FROM tickers WHERE id=%s", (tid,)).fetchone()
+    if not t:
+        raise HTTPException(404, "no such ticker")
+    series = {}
+    for s in con.execute(
+            """SELECT metric, source, value, ts FROM signals WHERE ticker_id=%s AND ts > now() - %s * interval '1 day'
+               ORDER BY ts""", (tid, days)):
+        series.setdefault(s["metric"], {"source": s["source"], "points": []})["points"].append([s["ts"], s["value"]])
+    events = con.execute("SELECT id, type, title, url, source, ts FROM events WHERE ticker_id=%s ORDER BY ts DESC LIMIT 30",
+                         (tid,)).fetchall()
+    nb = con.execute("SELECT count(*) AS n FROM benchmarks WHERE ticker_id=%s", (tid,)).fetchone()["n"]
+    return {"ticker": t, "series": series, "events": events, "benchmarks": nb}
+
+
+@app.get("/compare")
+def compare(ids: str = Query(description="comma-separated ticker ids"), con=Depends(db)):
+    wanted = [i for i in ids.split(",") if i][:8]
+    if not wanted:
+        raise HTTPException(400, "ids required")
+    return compare_mod.matrix(con, wanted)
+
+
+@app.get("/digest.rss")
+def digest_rss(con=Depends(db)):
+    from email.utils import format_datetime
+    from datetime import datetime, time, timezone
+    from xml.sax.saxutils import escape
+    from fastapi.responses import Response
+    site = os.environ.get("SITE_URL", "http://127.0.0.1:7111")
+    items = []
+    for d in con.execute("SELECT date, items, text FROM digests ORDER BY date DESC LIMIT 30"):
+        body = "".join(f"<li>{escape(i['title'])}</li>" for i in d["items"])
+        when = format_datetime(datetime.combine(d["date"], time(18), timezone.utc))
+        items.append(f"<item><title>Closing bell — {d['date']}</title><link>{site}/digest/{d['date']}</link>"
+                     f"<guid>{site}/digest/{d['date']}</guid><pubDate>{when}</pubDate>"
+                     f"<description>{escape(d['text'] + '<ul>' + body + '</ul>')}</description></item>")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>ai-ticker closing bell</title>'
+           f"<link>{site}</link><description>The day's biggest moves in AI, with sources.</description>"
+           + "".join(items) + "</channel></rss>")
+    return Response(xml, media_type="application/rss+xml")
+
+
+@app.get("/digest/{day}")
+def digest(day: str, con=Depends(db)):
+    if day == "today":
+        row = con.execute("SELECT * FROM digests ORDER BY date DESC LIMIT 1").fetchone()
+    else:
+        row = con.execute("SELECT * FROM digests WHERE date = %s", (day,)).fetchone()
+    if not row:
+        raise HTTPException(404, "no digest for that day")
+    return row
+
+
+def _run_ingest():
+    from app.db import connect
+    from app.ingest import run
+    with connect() as con:
+        run(con)
+    _cache.clear()
+
+
+@app.post("/ingest/run", status_code=202)
+def ingest_run(background: BackgroundTasks, authorization: str = Header(default="")):
+    secret = os.environ.get("INGEST_SECRET", "")
+    given = authorization.removeprefix("Bearer ").strip()
+    if not secret or not hmac.compare_digest(given.encode(), secret.encode()):
+        raise HTTPException(401, "bad or missing ingest secret")
+    background.add_task(_run_ingest)
+    return {"started": True}
+
+
+HEARTBEAT = 20.0
+
+
+@app.get("/stream")
+def stream(timeout: float = Query(0, ge=0, description="seconds before the server ends the stream; 0 = never"),
+           poll: float = Query(3.0, ge=0.2, le=30), conn=Depends(stream_db)):
+    """Server-sent events: every newly stored tape event, as it is stored. Heartbeat comment every 20 s."""
+    def gen():
+        start = last_beat = time.monotonic()
+        with conn() as con:
+            cursor = con.execute("SELECT coalesce(max(inserted_at), now()) AS t FROM events").fetchone()["t"]
+        yield "retry: 5000\n\n"
+        while not timeout or time.monotonic() - start < timeout:
+            with conn() as con:
+                rows = con.execute(
+                    """SELECT e.id, e.type, e.title, e.url, e.source, e.ts, e.ticker_id, e.inserted_at,
+                              t.name AS ticker_name, t.sector
+                       FROM events e LEFT JOIN tickers t ON t.id = e.ticker_id
+                       WHERE e.inserted_at > %s ORDER BY e.inserted_at LIMIT 200""", (cursor,)).fetchall()
+            for r in rows:
+                cursor = r["inserted_at"]
+                yield f"id: {r['id']}\nevent: tape\ndata: {json.dumps(jsonable_encoder(r))}\n\n"
+            if time.monotonic() - last_beat >= HEARTBEAT:
+                last_beat = time.monotonic()
+                yield ": heartbeat\n\n"
+            time.sleep(poll)
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

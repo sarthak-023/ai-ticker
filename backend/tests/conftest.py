@@ -32,3 +32,11 @@ def con():
     migrate(c)
     yield c
     c.close()
+
+
+@pytest.fixture(autouse=True)
+def _clear_api_cache():
+    from app import main
+    main._cache.clear()
+    main.app.dependency_overrides.clear()
+    yield

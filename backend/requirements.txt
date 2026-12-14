@@ -5,3 +5,4 @@ psycopg[binary]==3.3.10
 feedparser==6.0.14
 pytest==9.2.0
 anthropic==2.20.0
+psycopg-pool==3.3.4
