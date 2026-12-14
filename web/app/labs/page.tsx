@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { T } from "@/components/I18n";
 import { api, type Lab } from "@/lib/api";
 import { ago } from "@/lib/format";
 
@@ -8,9 +9,9 @@ export default function LabsPage() {
   return (
     <>
       <section className="page-hero">
-        <p className="eyebrow">Companies</p>
-        <h1>AI labs and companies</h1>
-        <p className="lede">Every model and official announcement from each company, on one timeline.</p>
+        <p className="eyebrow"><T k="labs.eyebrow" /></p>
+        <h1><T k="labs.title" /></h1>
+        <p className="lede"><T k="labs.lede" /></p>
       </section>
       <Suspense fallback={<div className="skeleton" />}><Index /></Suspense>
     </>

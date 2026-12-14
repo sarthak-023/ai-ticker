@@ -143,6 +143,18 @@ def ticker_tryit(tid: str, con=Depends(db)):
     return tryit.facts(t, prices)
 
 
+@app.get("/tickers/{tid:path}/oneliner")
+def ticker_oneliner(tid: str, lang: str = "en", con=Depends(db)):
+    from app import translate
+    text = translate.get(con, tid, lang)
+    if text:
+        return {"lang": lang, "text": text}
+    r = con.execute("SELECT oneliner FROM tickers WHERE id=%s", (tid,)).fetchone()
+    if not r:
+        raise HTTPException(404, "no such ticker")
+    return {"lang": "en", "text": r["oneliner"]}
+
+
 @app.get("/tickers/{tid:path}/peers")
 def ticker_peers(tid: str, n: int = Query(5, le=12), con=Depends(db)):
     return {"ticker": tid, "peers": peers_mod.peers(con, tid, n)}

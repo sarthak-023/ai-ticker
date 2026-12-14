@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { HypeBadge } from "@/components/Badges";
 import Finder from "@/components/Finder";
+import { T } from "@/components/I18n";
 import { SectorIcon } from "@/components/icons";
 import { api, tickerHref, type Collection, type FindResult, type Listed } from "@/lib/api";
 import { SECTOR_LABEL } from "@/lib/format";
@@ -11,9 +12,9 @@ export default function Discover({ searchParams }: PageProps<"/discover">) {
   return (
     <>
       <section className="page-hero">
-        <p className="eyebrow">Discover</p>
-        <h1>Find the right AI for the job</h1>
-        <p className="lede">Say what you want to do in your own words. We match it to a field and a list, and show the best options with the reason each one is there.</p>
+        <p className="eyebrow"><T k="disc.eyebrow" /></p>
+        <h1><T k="disc.title" /></h1>
+        <p className="lede"><T k="disc.lede" /></p>
       </section>
       <Suspense fallback={<div className="skeleton" />}><Body searchParams={searchParams} /></Suspense>
     </>
@@ -51,7 +52,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/discover">["se
           <List items={col.items} empty="No items in this list yet." />
         </section>
       ) : null}
-      <h2 className="sec-title">Ready-made lists</h2>
+      <h2 className="sec-title"><T k="disc.lists" /></h2>
       <div className="cards" data-testid="collections">
         {cols.filter(Boolean).map((x) => (
           <Link key={x!.key} href={`/discover?c=${x!.key}`} className="ccard">

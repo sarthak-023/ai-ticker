@@ -3,6 +3,8 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { EVENT_ICON } from "./icons";
+import type { Key } from "@/lib/i18n-dict";
+import { useT } from "./I18n";
 import { PUBLIC_API, tickerHref, type TapeEvent } from "@/lib/api";
 import { ago, SOURCE_LABEL } from "@/lib/format";
 
@@ -93,19 +95,20 @@ export function TapeFeed({ initial }: { initial: TapeEvent[] }) {
   const { events, live } = useTape(initial, 60);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const reduce = useReducedMotion();
+  const t = useT();
   const shown = (filter === "all" ? events : events.filter((e) => e.type === filter)).slice(0, 40);
   return (
     <section className="panel feed" aria-live="polite">
       <header className="panel-h">
-        <h2>Live feed</h2>
-        <span className={`livedot ${live}`}><i className="pulse" aria-hidden />{live === "live" ? "streaming" : live === "polling" ? "polling every 20 s" : "connecting…"}</span>
+        <h2>{t("feed.title")}</h2>
+        <span className={`livedot ${live}`}><i className="pulse" aria-hidden />{live === "live" ? <span data-live="streaming">{t("feed.streaming")}</span> : live === "polling" ? "polling every 20 s" : "connecting…"}</span>
       </header>
       <div className="filters" role="tablist" aria-label="Filter the tape">
         {FILTERS.map((f) => {
           const I = f.key === "all" ? null : EVENT_ICON[f.key];
           return (
             <button key={f.key} role="tab" aria-selected={filter === f.key} className={`fchip ${filter === f.key ? "on" : ""}`} onClick={() => setFilter(f.key)}>
-              {I ? <I size={13} aria-hidden /> : null}{f.label}
+              {I ? <I size={13} aria-hidden /> : null}{t(`f.${f.key}` as Key)}
             </button>
           );
         })}

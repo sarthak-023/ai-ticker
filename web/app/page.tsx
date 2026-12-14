@@ -6,6 +6,8 @@ import { BoardTable, Tip } from "@/components/bits";
 import BoardTabs from "@/components/BoardTabs";
 import Explainer from "@/components/Explainer";
 import { CountUp, Reveal } from "@/components/fx";
+import { T } from "@/components/I18n";
+import type { Key } from "@/lib/i18n-dict";
 import { SectorIcon } from "@/components/icons";
 import { TapeFeed } from "@/components/Tape";
 import { api, type Board, type Sector, type TapeEvent } from "@/lib/api";
@@ -45,21 +47,20 @@ async function Market({ searchParams }: { searchParams: PageProps<"/">["searchPa
     <>
       <section className="hero2">
         <Reveal className="hero-copy">
-          <p className="eyebrow"><span className="pulse" aria-hidden /> Live · refreshed every 10 minutes</p>
-          <h1>The live market for <span className="grad">AI</span></h1>
-          <p className="lede">Track new AI models, tools, open-source projects and research in one place, ranked by real traction
-            from Hugging Face, GitHub, Hacker News, arXiv, AI lab blogs and OpenRouter.</p>
+          <p className="eyebrow"><span className="pulse" aria-hidden /> <T k="hero.live" /></p>
+          <h1><T k="hero.title" /> <span className="grad">AI</span></h1>
+          <p className="lede"><T k="hero.lede" /></p>
           <div className="cta">
-            <Link href="/discover" className="btn primary">Find AI for a task</Link>
-            <Link href="/compare" className="btn">Compare models</Link>
-            <Link href="/digest/today" className="btn">Today&rsquo;s summary</Link>
+            <Link href="/discover" className="btn primary"><T k="btn.find" /></Link>
+            <Link href="/compare" className="btn"><T k="btn.compare" /></Link>
+            <Link href="/digest/today" className="btn"><T k="btn.today" /></Link>
           </div>
         </Reveal>
         <Reveal className="summary" delay={0.08}>
-          <div><Layers size={18} aria-hidden /><CountUp value={total} /><span>AI items tracked</span><small>models, tools, repos, datasets, papers</small></div>
-          <div><LayoutGrid size={18} aria-hidden /><CountUp value={sectors.sectors.length} /><span>fields</span><small>language, image, video, audio, code…</small></div>
-          <div><Radio size={18} aria-hidden /><CountUp value={6} /><span>live sources</span><small>checked every 10 minutes</small></div>
-          <div><Zap size={18} aria-hidden /><CountUp value={tape?.events.length ?? 0} /><span>latest events</span><small>releases, trends, papers, buzz</small></div>
+          <div><Layers size={18} aria-hidden /><CountUp value={total} /><span><T k="sum.items" /></span><small><T k="sum.items.sub" /></small></div>
+          <div><LayoutGrid size={18} aria-hidden /><CountUp value={sectors.sectors.length} /><span><T k="sum.fields" /></span><small><T k="sum.fields.sub" /></small></div>
+          <div><Radio size={18} aria-hidden /><CountUp value={6} /><span><T k="sum.sources" /></span><small><T k="sum.sources.sub" /></small></div>
+          <div><Zap size={18} aria-hidden /><CountUp value={tape?.events.length ?? 0} /><span><T k="sum.events" /></span><small><T k="sum.events.sub" /></small></div>
         </Reveal>
       </section>
 
@@ -67,14 +68,14 @@ async function Market({ searchParams }: { searchParams: PageProps<"/">["searchPa
 
       <section className="fields" aria-label="Fields">
         <div className="sec-h">
-          <h2>Browse by field<Tip text="Select a field to filter the leaderboard and the live feed. The bar shows how many items each field has." /></h2>
-          {sector ? <Link href="/" className="small">Clear filter ✕</Link> : null}
+          <h2><T k="fields.title" /><Tip text="Select a field to filter the leaderboard and the live feed. The bar shows how many items each field has." /></h2>
+          {sector ? <Link href="/" className="small"><T k="fields.clear" /> ✕</Link> : null}
         </div>
         <div className="heat" data-testid="heatmap">
           {sectors.sectors.map((s, i) => (
             <Link key={s.sector} href={s.sector === sector ? "/" : `/?sector=${s.sector}`} className={`tile ${s.sector === sector ? "on" : ""}`}
               aria-current={s.sector === sector ? "true" : undefined} style={{ "--i": i } as React.CSSProperties}>
-              <span className="tn"><SectorIcon sector={s.sector} size={16} />{SECTOR_LABEL[s.sector] ?? s.sector}</span>
+              <span className="tn"><SectorIcon sector={s.sector} size={16} /><T k={`sector.${s.sector}` as Key} /></span>
               <span className="tv"><b>{s.tickers.toLocaleString("en")}</b> items{s.avg_ch24 != null ? ` · 24h ${signed(s.avg_ch24)}` : ""}</span>
               <span className="tbar" aria-hidden><i style={{ width: `${(s.tickers / biggest) * 100}%` }} /></span>
             </Link>
@@ -84,7 +85,7 @@ async function Market({ searchParams }: { searchParams: PageProps<"/">["searchPa
 
       <div className="main2">
         <Reveal className="panel">
-          <BoardTabs tabs={boards.map((x) => ({ key: x.key, label: x.label, count: x.b?.tickers.length ?? 0 }))}>
+          <BoardTabs tabs={boards.map((x) => ({ key: x.key, label: x.label, tkey: `tab.${x.key}`, count: x.b?.tickers.length ?? 0 }))}>
             {boards.map((x) => (
               <BoardTable key={x.key} bare kind={x.key} title={x.label} tickers={x.b?.tickers ?? []} asOf={x.b?.as_of ?? null} empty={x.empty} tip={x.tip} />
             ))}

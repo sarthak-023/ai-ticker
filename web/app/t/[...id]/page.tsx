@@ -6,6 +6,7 @@ import { Change, SectorChip, Sparkline, Src } from "@/components/bits";
 import WatchStar from "@/components/WatchStar";
 import { HypeBadge } from "@/components/Badges";
 import CopyCode from "@/components/CopyCode";
+import Oneliner from "@/components/Oneliner";
 import { api, tickerHref, type CompareData, type TickerDetail, type TryIt } from "@/lib/api";
 import { ago, compact, fmt, METRIC_LABEL, SECTOR_LABEL, SOURCE_LABEL, symbol, utc } from "@/lib/format";
 
@@ -37,7 +38,7 @@ async function Detail({ params }: { params: PageProps<"/t/[...id]">["params"] })
           <h1>{t.name.includes(": ") ? t.name.split(": ").slice(1).join(": ") : t.name} <WatchStar id={t.id} /></h1>
           <p className="badges"><HypeBadge hype={t.hype} why={t.hype_why} />{t.hype_why ? <span className="muted small">{t.hype_why}</span> : null}</p>
           <p className="muted"><span className="src">{symbol(t.name)}</span> · <SectorChip sector={t.sector} /> · {t.kind}{t.is_open === true ? " · open" : t.is_open === false ? " · closed" : ""}{t.licence ? ` · ${t.licence}` : ""}</p>
-          <p className="lede" data-testid="oneliner">{t.oneliner || "No description yet."}</p>
+          <p className="lede" data-testid="oneliner">{t.oneliner ? <Oneliner id={t.id} text={t.oneliner} /> : "No description yet."}</p>
           <div className="links">
             {Object.entries(t.urls).map(([k, u]) => <a key={k} href={u} target="_blank" rel="noreferrer">{SOURCE_LABEL[k] ?? k} ↗</a>)}
             {t.kind === "model" ? <Link href={`/compare?ids=${[id, ...peers.slice(0, 3).map((p) => p.id)].map(encodeURIComponent).join(",")}`}>Compare with peers →</Link> : null}

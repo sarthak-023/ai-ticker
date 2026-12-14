@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Src } from "@/components/bits";
 import ComparePicker from "@/components/ComparePicker";
+import { T } from "@/components/I18n";
 import { api, tickerHref, type CompareData } from "@/lib/api";
 import { fmt, symbol } from "@/lib/format";
 
@@ -17,9 +18,8 @@ export default function ComparePage({ searchParams }: PageProps<"/compare">) {
     <>
       <div className="hero">
         <div>
-          <h1>Compare models</h1>
-          <p className="lede">Every published benchmark, side by side. Each number shows its source and date. Gaps say
-            &ldquo;not reported&rdquo;, and scores a lab published about its own model are kept in separate rows.</p>
+          <h1><T k="cmp.title" /></h1>
+          <p className="lede"><T k="cmp.lede" /></p>
         </div>
       </div>
       <Suspense fallback={<p className="muted">Loading…</p>}>

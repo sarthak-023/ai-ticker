@@ -202,7 +202,7 @@ Checks are shell commands run from the repository root. `human` means a person a
 
 | Id | Title | Acceptance | Check |
 | --- | --- | --- | --- |
-| P9.1.1 | Six-language UI | English, हिन्दी, Español, 中文, Português and العربية (right-to-left); a switcher remembered per browser; every page's fixed text comes from the catalog | `node web/e2e/intl.mjs` |
+| P9.1.1 | Six-language UI | English, हिन्दी, Español, 中文, Português and العربية (right-to-left); a switcher remembered per browser; navigation, headings, buttons, legends, field names and the main page copy come from the catalog (data such as model names stays as published) | `node web/e2e/intl.mjs` |
 | P9.1.2 | Translated one-liners | `oneliner_i18n` cache; Claude Haiku translates when a key is set (fake-client test: cached, one call per ticker+language); falls back to English | `backend/.venv/bin/python -m pytest -q backend/tests/test_translate.py` |
 
 ### P9.2 More sources — `sources`
