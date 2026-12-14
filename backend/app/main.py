@@ -446,3 +446,14 @@ def subscribe_confirm(token: str, con=Depends(db)):
 def trends(days: int = Query(30, le=180), con=Depends(db)):
     from app import trends as t
     return cached(("trends", days), lambda: t.trends(con, days))
+
+
+@app.get("/prices")
+def prices(limit: int = Query(30, le=100), con=Depends(db)):
+    changes = con.execute("""SELECT e.id, e.title, e.url, e.ts, e.ticker_id, t.name FROM events e JOIN tickers t ON t.id=e.ticker_id
+                             WHERE e.type='price' ORDER BY e.ts DESC LIMIT %s""", (limit,)).fetchall()
+    current = con.execute("""SELECT t.id, t.name, pi.value AS price_in, po.value AS price_out, pi.ts FROM tickers t
+             JOIN LATERAL (SELECT value, ts FROM signals WHERE ticker_id=t.id AND metric='price_in' ORDER BY ts DESC LIMIT 1) pi ON true
+             JOIN LATERAL (SELECT value FROM signals WHERE ticker_id=t.id AND metric='price_out' ORDER BY ts DESC LIMIT 1) po ON true
+             WHERE pi.value > 0 ORDER BY pi.value LIMIT 200""").fetchall()
+    return {"changes": changes, "current": current}

@@ -9,7 +9,7 @@ export type Ticker = {
   hype?: "proven" | "promising" | "talk" | "new" | null; hype_why?: string;
 };
 export type TapeEvent = {
-  id: string; type: "release" | "trend" | "listing" | "mention" | "paper"; title: string; url: string;
+  id: string; type: "release" | "trend" | "listing" | "mention" | "paper" | "price"; title: string; url: string;
   source: string; ts: string; ticker_id: string | null; ticker_name: string | null; sector: string | null;
 };
 export type Board = { board: string; sector: string | null; as_of: string | null; source: string; tickers: Ticker[] };

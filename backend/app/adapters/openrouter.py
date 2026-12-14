@@ -35,6 +35,23 @@ def per_million(v):
     return round(x * 1e6, 4) if x >= 0 else None
 
 
+def price_change(con, tid, name, pin, pout, url, now):
+    """A 'price' event when the input or output price differs from the last one we stored."""
+    last = {r["metric"]: r["value"] for r in con.execute(
+        """SELECT DISTINCT ON (metric) metric, value FROM signals WHERE ticker_id=%s AND metric IN ('price_in','price_out')
+           AND ts < %s ORDER BY metric, ts DESC""", (tid, now))}
+    changes = []
+    for metric, new_v, label in (("price_in", pin, "input"), ("price_out", pout, "output")):
+        old = last.get(metric)
+        if old is not None and new_v is not None and abs(new_v - old) > 1e-9:
+            pct = (new_v - old) / old * 100 if old else 0
+            changes.append(f"{label} ${old:g} → ${new_v:g} ({pct:+.0f}%)")
+    if not changes:
+        return 0
+    return store.add_event(con, f"price:{tid}:{now.isoformat()}", ticker_id=tid, type="price",
+                           title=f"Price change for {name}: " + ", ".join(changes) + " per M tokens", url=url, source="openrouter", ts=now)
+
+
 def ingest(con, raw, now):
     new = 0
     # ':batch'/':free' variants and '~…-latest' aliases are the same models again; skip them.
@@ -51,6 +68,7 @@ def ingest(con, raw, now):
                             description=(m.get("description") or "")[:600],
                             is_open=bool(m.get("is_open_weight") or m.get("hugging_face_id")), first_seen=created)
         pr = m.get("pricing") or {}
+        new += price_change(con, tid, name, per_million(pr.get("prompt")), per_million(pr.get("completion")), urls["openrouter"], now)
         store.add_signal(con, tid, "openrouter", "price_in", per_million(pr.get("prompt")), now)
         store.add_signal(con, tid, "openrouter", "price_out", per_million(pr.get("completion")), now)
         store.add_signal(con, tid, "openrouter", "context", m.get("context_length"), now)

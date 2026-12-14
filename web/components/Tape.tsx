@@ -9,7 +9,7 @@ import { PUBLIC_API, tickerHref, type TapeEvent } from "@/lib/api";
 import { ago, SOURCE_LABEL } from "@/lib/format";
 
 const TYPE_LABEL: Record<TapeEvent["type"], string> = {
-  release: "RELEASE", trend: "TRENDING", listing: "NEW LISTING", mention: "BUZZ", paper: "PAPER",
+  release: "RELEASE", trend: "TRENDING", listing: "NEW LISTING", mention: "BUZZ", paper: "PAPER", price: "PRICE",
 };
 
 /** Live events: SSE from /stream, falling back to polling /tape every 20 s if the stream drops. */
@@ -88,7 +88,7 @@ export function TapeBar() {
 
 const FILTERS: { key: TapeEvent["type"] | "all"; label: string }[] = [
   { key: "all", label: "Everything" }, { key: "release", label: "Releases" }, { key: "listing", label: "New listings" },
-  { key: "trend", label: "Trending" }, { key: "paper", label: "Papers" }, { key: "mention", label: "Buzz" },
+  { key: "trend", label: "Trending" }, { key: "paper", label: "Papers" }, { key: "mention", label: "Buzz" }, { key: "price", label: "Prices" },
 ];
 
 export function TapeFeed({ initial }: { initial: TapeEvent[] }) {

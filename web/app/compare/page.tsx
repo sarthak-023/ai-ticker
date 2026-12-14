@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Src } from "@/components/bits";
 import ComparePicker from "@/components/ComparePicker";
+import CostCalculator from "@/components/CostCalculator";
 import { T } from "@/components/I18n";
 import { api, tickerHref, type CompareData } from "@/lib/api";
 import { fmt, symbol } from "@/lib/format";
@@ -38,9 +39,14 @@ async function Body({ searchParams }: { searchParams: PageProps<"/compare">["sea
   const ids = raw ? raw.split(",").filter(Boolean).slice(0, 8) : STARTERS;
   const data = await api<CompareData>(`/compare?ids=${ids.map(encodeURIComponent).join(",")}`);
   const models = data?.models ?? [];
+  const priceRow = (name: string) => data?.groups.flatMap((g) => g.rows).find((r) => r.benchmark === name);
+  const pIn = priceRow("Price · input ($ per M tokens)"), pOut = priceRow("Price · output ($ per M tokens)");
+  const priced = models.filter((m) => pIn?.cells[m.id] && pOut?.cells[m.id])
+    .map((m) => ({ id: m.id, name: m.name.split(": ").pop()!, pin: pIn!.cells[m.id]!.score, pout: pOut!.cells[m.id]!.score }));
   return (
     <div className="grid">
       <section className="panel span12"><ComparePicker ids={models.map((m) => m.id)} names={Object.fromEntries(models.map((m) => [m.id, m.name]))} /></section>
+      <CostCalculator rows={priced} />
       <p className="span12 legend">
         <span className="lg best-sw" /> best in the row · <span className="selfrep">amber note</span> = the lab&rsquo;s own claim, not independently checked ·
         hover a value to see how it was measured
