@@ -42,3 +42,17 @@ def add_event(con, id, *, ticker_id, type, title, source, ts, url=""):
 
 def counts(con):
     return {t: con.execute(f"SELECT count(*) AS n FROM {t}").fetchone()["n"] for t in ("tickers", "signals", "events")}
+
+
+def upsert_benchmark(con, ticker_id, benchmark, score, *, source, independent, category="other", unit="",
+                     setting="", measured_at=None):
+    """One score per (ticker, benchmark, source, setting); a newer fetch replaces the value."""
+    if score is None:
+        return
+    con.execute(
+        """INSERT INTO benchmarks (ticker_id, benchmark, category, score, unit, source, setting, independent, measured_at)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+           ON CONFLICT (ticker_id, benchmark, source, setting) DO UPDATE SET
+             score = excluded.score, category = excluded.category, unit = excluded.unit,
+             measured_at = excluded.measured_at, fetched_at = now()""",
+        (ticker_id, benchmark, category, float(score), unit, source, setting, independent, measured_at))

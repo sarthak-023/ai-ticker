@@ -85,11 +85,11 @@ Checks are shell commands run from the repository root. `human` means a person a
 
 | Id | Title | Acceptance | Check |
 | --- | --- | --- | --- |
-| P4.1.1 | Artificial Analysis adapter | From the fixture: indices, speed and price rows with `source=aa`, `independent=true`; skips cleanly with no key | `backend/.venv/bin/python -m pytest -q backend/tests/test_aa.py` |
+| P4.1.1 | Artificial Analysis + Design Arena (via OpenRouter) | From the OpenRouter-models fixture: AA index rows (`source=aa`) and Design Arena Elo rows (`source=design_arena`), both `independent=true`, setting names the route; nulls skipped | `backend/.venv/bin/python -m pytest -q backend/tests/test_aa.py` |
 | P4.1.2 | Arena adapter | From the HF dataset-viewer fixture: Elo rows per arena (text, vision, image, video), dated | `backend/.venv/bin/python -m pytest -q backend/tests/test_arena.py` |
 | P4.1.3 | Epoch adapter | From the CSV fixture: per-benchmark scores, with the setting kept | `backend/.venv/bin/python -m pytest -q backend/tests/test_epoch.py` |
 | P4.1.4 | HF self-reported evals | From the `model-index` fixture: rows with `independent=false` | `backend/.venv/bin/python -m pytest -q backend/tests/test_hfevals.py` |
-| P4.1.5 | Alias matching + review list | Rules link names across sources; ≥ 90% of the top-100 Arena text fixture matched; the rest appear in `unmatched` | `backend/.venv/bin/python -m pytest -q backend/tests/test_aliases.py` |
+| P4.1.5 | Alias matching + review list | Against a hand review of the top-100 Arena text names (76 have a ticker): ≥ 90% agreement, ≥ 90% recall on names with a ticker, 0 false matches, dated snapshots never cross; unmatched names are listed and a confirmed review wins | `backend/.venv/bin/python -m pytest -q backend/tests/test_aliases.py` |
 
 ### P4.2 Peers and matrix — `compare`
 
