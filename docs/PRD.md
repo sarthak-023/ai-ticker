@@ -88,3 +88,23 @@ Acceptance:
 - LCP < 2.5 s
 - the digest present every day for 7 days
 - alias match rate ≥ 90% on the top 100 models
+
+## v1.1–v3 additions (approved 2026-12-14)
+| # | Feature | Acceptance (summary; full tests in plan/TASKS.md P8–P9) |
+|---|---|---|
+| F10 | Try-it panel | Every ticker says how to try it, what it costs and whether commercial use is allowed, in plain words |
+| F11 | Use-case finder + collections | A plain request returns a ranked shortlist with reasons; ≥ 8/10 on a fixture of real requests |
+| F12 | Company pages | Every lab has a page with a dated release timeline |
+| F13 | Hype vs substance | Proven / Promising / All talk / Too new, with the evidence shown |
+| F14 | Data quality | Spam and copies are hidden; each source shows its freshness |
+| F15 | Languages | 6 UI languages, including right-to-left Arabic; translated one-liners when a key is set |
+| F16 | More sources | Civitai, ModelScope live; Product Hunt, Replicate, YouTube when keys are set |
+| F17 | SEO + sharing | Preview images, sitemap and metadata on every page |
+| F18 | Alerts | Rules fire once; personal RSS always, plus in-browser, Telegram and email when configured |
+| F19 | Weekly newsletter | One digest per ISO week; sign-up with double opt-in |
+| F20 | Trends | Field charts over time and a ranking race |
+| F21 | Prices + calculator | Price-change events; monthly cost per model for the user's usage |
+| F22 | Creators | Script export with sources; embed widget; keyed public API with rate limits |
+| F23 | Optional sync | Sync code moves the watchlist and alerts between devices; one vote per device |
+
+**Design rule for all of these:** one idea per panel. Every number has a plain-words label and a source. Gradients are used for emphasis (hero, stat cards, bars), never behind body text.

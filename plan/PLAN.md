@@ -37,3 +37,11 @@ The screen people actually see, a dark trading terminal. A scrolling tape of wha
 
 The "closing bell". Once a day we write down the ten biggest moves, put them on a page and in an RSS feed, then publish the whole thing on Vercel and check it against the goals we set: enough sources, fresh enough, enough items, fast enough.
 
+## P8 — Useful for newcomers (v1.1, items 1–5)
+
+Make every item answer the questions a newcomer actually has. What is it, how do I try it, what does it cost, and can I use it at work? Let people say what they want to do ("clone a voice", "code on my laptop") and get a short list. Give every AI company its own page with all its releases. Warn when something is loud but has nothing behind it. Clean out spam and copies so the lists can be trusted.
+
+## P9 — Global reach, alerts and creators (v1.2–v3, items 6–15)
+
+Open the site to the world. Six languages, more sources (including Chinese models and image communities), and good previews when links are shared. Bring people back: alerts when something they care about happens, a weekly newsletter, charts of how fields change over weeks, and a price tracker with a cost calculator. Give creators a one-click video script, an embeddable widget and a public API. Let people optionally sync their watchlist across devices and vote, without needing an account.
+

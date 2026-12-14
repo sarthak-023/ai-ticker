@@ -4,7 +4,7 @@ The diagram below is live in the cockpit: each box is recolored from the task da
 Grey = untouched, amber = in progress, green = every task for that part done and verified.
 Box ids are `comp-<key>` and must match the `component` keys in the task table exactly.
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 520" role="img" aria-labelledby="arch-title" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 700" role="img" aria-labelledby="arch-title" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
   <title id="arch-title">ai-ticker architecture: source adapters feed Neon; scoring, enrichment and benchmark matching run on it; FastAPI and an SSE stream serve the Next.js terminal and the daily digest</title>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
   <g class="bands" font-size="11" fill="currentColor" opacity="0.6">
@@ -39,6 +39,20 @@ Box ids are `comp-<key>` and must match the `component` keys in the task table e
     <rect id="comp-ui" x="170" y="390" width="300" height="70" rx="8" fill="#e5e7eb"/>
     <rect id="comp-infra" x="510" y="390" width="300" height="70" rx="8" fill="#e5e7eb"/>
     <rect id="comp-ship" x="850" y="390" width="300" height="70" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-tryit" x="20" y="540" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-finder" x="192" y="540" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-labs" x="364" y="540" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-hype" x="536" y="540" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-quality" x="708" y="540" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-intl" x="880" y="540" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-sources" x="1052" y="540" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-seo" x="20" y="610" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-alerts" x="192" y="610" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-weekly" x="364" y="610" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-trends" x="536" y="610" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-prices" x="708" y="610" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-creator" x="880" y="610" width="160" height="56" rx="8" fill="#e5e7eb"/>
+    <rect id="comp-accounts" x="1052" y="610" width="160" height="56" rx="8" fill="#e5e7eb"/>
   </g>
   <g class="labels" fill="#111827" text-anchor="middle">
     <text x="320" y="58" font-size="15" font-weight="600">Ingest adapters · ingest</text>
@@ -65,7 +79,22 @@ Box ids are `comp-<key>` and must match the `component` keys in the task table e
     <text x="660" y="440" font-size="11.5">GitHub CI · PM2 · ports</text>
     <text x="1000" y="418" font-size="15" font-weight="600">Production · ship</text>
     <text x="1000" y="440" font-size="11.5">Vercel · Lighthouse · metrics</text>
+    <text x="100" y="573" font-size="13" font-weight="600">Try it · tryit</text>
+    <text x="272" y="573" font-size="13" font-weight="600">Use-case finder · finder</text>
+    <text x="444" y="573" font-size="13" font-weight="600">Company pages · labs</text>
+    <text x="616" y="573" font-size="13" font-weight="600">Hype vs substance · hype</text>
+    <text x="788" y="573" font-size="13" font-weight="600">Data quality · quality</text>
+    <text x="960" y="573" font-size="13" font-weight="600">Languages · intl</text>
+    <text x="1132" y="573" font-size="13" font-weight="600">More sources · sources</text>
+    <text x="100" y="643" font-size="13" font-weight="600">Sharing + SEO · seo</text>
+    <text x="272" y="643" font-size="13" font-weight="600">Alerts · alerts</text>
+    <text x="444" y="643" font-size="13" font-weight="600">Weekly digest · weekly</text>
+    <text x="616" y="643" font-size="13" font-weight="600">Trends · trends</text>
+    <text x="788" y="643" font-size="13" font-weight="600">Prices + calculator · prices</text>
+    <text x="960" y="643" font-size="13" font-weight="600">Creators + API · creator</text>
+    <text x="1132" y="643" font-size="13" font-weight="600">Sync + votes · accounts</text>
   </g>
+  <text x="20" y="528" font-size="11" fill="currentColor" opacity="0.6">V1.1–V3 · P8–P9</text>
 </svg>
 
 ## Flow

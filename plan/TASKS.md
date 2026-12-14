@@ -11,10 +11,11 @@ Check runner: host
 
 ## Id scheme and component keys
 
-Phases `P1`…`P7`, stages `P1.2`, leaves `P1.2.3`. Every level has 9 or fewer children.
+Phases `P1`…`P9`, stages `P1.2`, leaves `P1.2.3`. Every level has 9 or fewer children.
 
 Component keys (lowercase letters only; SVG ids are `comp-<key>`):
-`infra`, `db`, `ingest`, `score`, `enrich`, `bench`, `compare`, `api`, `live`, `ui`, `digest`, `ship`.
+`infra`, `db`, `ingest`, `score`, `enrich`, `bench`, `compare`, `api`, `live`, `ui`, `digest`, `ship`,
+`tryit`, `finder`, `labs`, `hype`, `quality`, `intl`, `sources`, `seo`, `alerts`, `weekly`, `trends`, `prices`, `creator`, `accounts`.
 
 Checks are shell commands run from the repository root. `human` means a person approves.
 `PY` below stands for `backend/.venv/bin/python`. The tests use a throwaway Postgres
@@ -151,3 +152,111 @@ Checks are shell commands run from the repository root. `human` means a person a
 | P7.2.1 | Vercel production deploy | The production URL returns 200 on `/` and the API `/health` | `backend/.venv/bin/python backend/scripts/prod_check.py` |
 | P7.2.2 | Performance | Lighthouse (mobile) on production: LCP < 2.5 s | `node web/e2e/lighthouse.mjs` |
 | P7.2.3 | Success metrics after 7 days | ≥ 6 sources on schedule, ≥ 500 tickers in ≥ 6 sectors, a digest every day, alias match ≥ 90% | `backend/.venv/bin/python backend/scripts/metrics_check.py` |
+
+## P8 — Useful for newcomers (v1.1, items 1–5)
+
+**In plain language:** make every item answer the questions a newcomer actually has. What is it, how do I try it, what does it cost, and can I use it at work? Let people say what they want to do ("clone a voice", "code on my laptop") and get a short list. Give every AI company its own page with all its releases. Warn when something is loud but has nothing behind it. Clean out spam and copies so the lists can be trusted.
+
+### P8.1 Try it — `tryit`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P8.1.1 | Try-it facts per ticker | `/tickers/{id}/tryit` returns demo/playground links, a run command when one is known (GGUF → `ollama run hf.co/…`, OpenRouter id → API snippet, pip/npm for repos), a price line and a plain-words licence verdict (commercial yes / no / check); unit tests cover each case | `backend/.venv/bin/python -m pytest -q backend/tests/test_tryit.py` |
+| P8.1.2 | Try-it panel on ticker pages | Browser walk: the panel shows how to try it, the cost and the licence verdict, with copyable commands | `node web/e2e/tryit.mjs` |
+
+### P8.2 Use-case finder — `finder`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P8.2.1 | Collections | `/collections/{key}` for best-for-coding, runs-on-a-laptop, free-for-commercial-use, cheapest-per-token, best-open-model, new-this-week; each rule is unit-tested | `backend/.venv/bin/python -m pytest -q backend/tests/test_collections.py` |
+| P8.2.2 | Plain-language finder | `/find?q=` maps a request to sector + collection + keywords; ≥ 8/10 on a fixture of real requests ("clone my voice", "free model for coding on my laptop"…) | `backend/.venv/bin/python -m pytest -q backend/tests/test_finder.py` |
+| P8.2.3 | Discover page | Browser walk: typing a request shows a ranked shortlist with reasons; collection cards open their lists | `node web/e2e/discover.mjs` |
+
+### P8.3 Company pages — `labs`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P8.3.1 | Labs API | `/labs` lists organisations with model counts; `/labs/{org}` gives their models and a dated release timeline; org names are normalized across sources (`openai`, `OpenAI:` …) | `backend/.venv/bin/python -m pytest -q backend/tests/test_labs.py` |
+| P8.3.2 | Lab pages | Browser walk: the labs index and one lab page render a timeline and a model list | `node web/e2e/labs.mjs` |
+
+### P8.4 Hype vs substance — `hype`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P8.4.1 | Hype score | Each scored ticker gets `evidence` (benchmarks, downloads, stars, releases) and a label: Proven / Promising / All talk / Too new; rules unit-tested on synthetic tickers | `backend/.venv/bin/python -m pytest -q backend/tests/test_hype.py` |
+| P8.4.2 | Hype badge in UI | Browser walk: the badge shows on leaderboard rows and ticker pages, with a tooltip saying why | `node web/e2e/hype.mjs` |
+
+### P8.5 Data you can trust — `quality`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P8.5.1 | Spam and duplicate filter | Copies (same repo name, same description, different owners) and star-farm repos are flagged `hidden` and left out of boards; the dev case `*/Gemini-Config-Checker-` collapses to 0 visible | `backend/.venv/bin/python -m pytest -q backend/tests/test_quality.py` |
+| P8.5.2 | Source health | `/sources` gives per source the last successful run, items and errors; the ingest runner records it | `backend/.venv/bin/python -m pytest -q backend/tests/test_sources_health.py` |
+| P8.5.3 | Status + review pages | Browser walk: `/status` shows each source's freshness; `/review` lists unmatched model names | `node web/e2e/status.mjs` |
+
+## P9 — Global reach, alerts and creators (v1.2–v3, items 6–15)
+
+**In plain language:** open the site to the world. Six languages, more sources (including Chinese models and image communities), and good previews when links are shared. Bring people back: alerts when something they care about happens, a weekly newsletter, charts of how fields change over weeks, and a price tracker with a cost calculator. Give creators a one-click video script, an embeddable widget and a public API. Let people optionally sync their watchlist across devices and vote, without needing an account.
+
+### P9.1 Languages — `intl`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.1.1 | Six-language UI | English, हिन्दी, Español, 中文, Português and العربية (right-to-left); a switcher remembered per browser; every page's fixed text comes from the catalog | `node web/e2e/intl.mjs` |
+| P9.1.2 | Translated one-liners | `oneliner_i18n` cache; Claude Haiku translates when a key is set (fake-client test: cached, one call per ticker+language); falls back to English | `backend/.venv/bin/python -m pytest -q backend/tests/test_translate.py` |
+
+### P9.2 More sources — `sources`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.2.1 | Civitai (image models) | From the fixture: image-model tickers with download/like signals; live run returns rows | `backend/.venv/bin/python -m pytest -q backend/tests/test_civitai.py` |
+| P9.2.2 | ModelScope (Chinese models) | From the fixture: model tickers with download signals | `backend/.venv/bin/python -m pytest -q backend/tests/test_modelscope.py` |
+| P9.2.3 | Product Hunt, Replicate, YouTube | Each adapter maps its fixture; each skips cleanly with no key | `backend/.venv/bin/python -m pytest -q backend/tests/test_keyed_sources.py` |
+
+### P9.3 Sharing and search engines — `seo`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.3.1 | Preview images, sitemap, metadata | `/t/…/opengraph-image` and digest images render PNGs; `/sitemap.xml` lists tickers; each page has a title + description | `node web/e2e/seo.mjs` |
+
+### P9.4 Alerts — `alerts`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.4.1 | Alert rules and evaluator | Rules: new listing in a field, price drop ≥ X %, new benchmark for a watched model, watched model trending; the evaluator fires each once (tests) | `backend/.venv/bin/python -m pytest -q backend/tests/test_alerts.py` |
+| P9.4.2 | Delivery | Personal RSS feed per watchlist token (always on); in-browser notifications; Telegram and email sent when configured (fake transports in tests) | `backend/.venv/bin/python -m pytest -q backend/tests/test_delivery.py` |
+| P9.4.3 | Alerts UI | Browser walk: create an alert, see it listed, copy its RSS link | `node web/e2e/alerts.mjs` |
+
+### P9.5 Weekly newsletter — `weekly`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.5.1 | Weekly digest + sign-up | The weekly job writes the week's top moves (idempotent per ISO week); the page and RSS render it; sign-up stores emails (double opt-in when mail is configured) | `backend/.venv/bin/python -m pytest -q backend/tests/test_weekly.py` |
+
+### P9.6 Trends over time — `trends`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.6.1 | Trends API | `/trends` gives per-field momentum and item counts by day, and the top-10 ranks over time (for the race chart) | `backend/.venv/bin/python -m pytest -q backend/tests/test_trends.py` |
+| P9.6.2 | Trends page | Browser walk: field chart and animated ranking race render; the race can be paused | `node web/e2e/trends.mjs` |
+
+### P9.7 Prices and cost calculator — `prices`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.7.1 | Price history and drops | Price changes become `price` events with old → new values; `/prices` lists recent changes | `backend/.venv/bin/python -m pytest -q backend/tests/test_prices.py` |
+| P9.7.2 | Cost calculator | On compare: enter monthly input/output tokens and see each model's monthly cost, cheapest marked; maths unit-tested in the browser walk | `node web/e2e/calculator.mjs` |
+
+### P9.8 Creators — `creator`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.8.1 | Script export | `/digest/{day}/script` returns a WN News-style script with sources (Claude when a key is set, template otherwise); test checks structure and that every item cites its source | `backend/.venv/bin/python -m pytest -q backend/tests/test_script.py` |
+| P9.8.2 | Embed widget + public API | `/embed` page (iframe-safe, compact live tape + top 5) and `/v1/*` read API with keys and per-key rate limits (429 past the limit) | `backend/.venv/bin/python -m pytest -q backend/tests/test_public_api.py` |
+
+### P9.9 Optional accounts — `accounts`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P9.9.1 | Sync code + votes | No email needed: a private sync code moves the watchlist and alerts between devices; one up/down vote per device per ticker | `backend/.venv/bin/python -m pytest -q backend/tests/test_accounts.py` |
+| P9.9.2 | Accounts UI | Browser walk: get a sync code, restore it in a fresh browser profile, vote on a ticker | `node web/e2e/accounts.mjs` |
