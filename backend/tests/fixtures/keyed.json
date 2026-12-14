@@ -1,0 +1,12 @@
+{"_note": "Hand-written in each API's documented response shape (no keys available on 2026-12-14).",
+ "producthunt": {"data": {"posts": {"edges": [
+   {"node": {"id": "901", "name": "VoiceForge", "tagline": "Clone any voice in 30 seconds with open TTS models", "votesCount": 612,
+             "createdAt": "2026-12-14T08:01:00Z", "url": "https://www.producthunt.com/posts/voiceforge", "website": "https://voiceforge.example"}},
+   {"node": {"id": "902", "name": "AgentDesk", "tagline": "An AI agent that books meetings from your inbox", "votesCount": 410,
+             "createdAt": "2026-12-14T08:02:00Z", "url": "https://www.producthunt.com/posts/agentdesk", "website": null}}]}}},
+ "replicate": {"models": [
+   {"owner": "black-forest-labs", "name": "flux-3-schnell", "description": "Fast text-to-image generation", "run_count": 98000000, "url": "https://replicate.com/black-forest-labs/flux-3-schnell"},
+   {"owner": "openai", "name": "whisper-v4", "description": "Speech recognition", "run_count": 12000000, "url": "https://replicate.com/openai/whisper-v4"}]},
+ "youtube": {"items": [
+   {"id": {"kind": "youtube#video", "videoId": "abc123"}, "snippet": {"title": "Qwen4 is insane — full test", "channelTitle": "AI Explained",
+     "publishedAt": "2026-12-13T15:00:00Z", "description": "Model: https://huggingface.co/Qwen/Qwen4-35B-A3B more"}}]}}

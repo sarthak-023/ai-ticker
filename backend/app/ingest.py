@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 import httpx
 
 from app import enrich, hype, quality, score, translate
-from app.adapters import arena, bench_openrouter, epoch, feeds, github, hf, hfevals, hn, openrouter, reddit
+from app.adapters import arena, bench_openrouter, civitai, epoch, feeds, github, hf, hfevals, hn, keyed, modelscope, openrouter, reddit
 from app.db import connect
 
 SOURCES = {
@@ -19,9 +19,15 @@ SOURCES = {
     "feeds": lambda c, now: feeds.fetch(c),
     "openrouter": lambda c, now: openrouter.fetch(c),
     "reddit": lambda c, now: reddit.fetch(c),
+    "civitai": lambda c, now: civitai.fetch(c),
+    "modelscope": lambda c, now: modelscope.fetch(c),
+    "producthunt": lambda c, now: keyed.fetch_producthunt(c),
+    "replicate": lambda c, now: keyed.fetch_replicate(c),
+    "youtube": lambda c, now: keyed.fetch_youtube(c, now),
 }
 INGEST = {"hf": hf.ingest, "github": github.ingest, "hn": hn.ingest, "feeds": feeds.ingest,
-          "openrouter": openrouter.ingest, "reddit": reddit.ingest}
+          "openrouter": openrouter.ingest, "reddit": reddit.ingest, "civitai": civitai.ingest, "modelscope": modelscope.ingest,
+          "producthunt": keyed.ingest_producthunt, "replicate": keyed.ingest_replicate, "youtube": keyed.ingest_youtube}
 # Benchmarks change slowly: run them a few times a day (--bench), not every 10 minutes.
 BENCH = {
     "bench_openrouter": (lambda c, con: bench_openrouter.fetch(c), bench_openrouter.ingest),

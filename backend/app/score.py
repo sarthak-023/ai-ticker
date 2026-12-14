@@ -13,7 +13,7 @@ from datetime import timedelta
 
 from app import store
 
-CUMULATIVE = {"stars": 0.35, "downloads": 0.30, "likes": 0.15}
+CUMULATIVE = {"stars": 0.35, "downloads": 0.30, "likes": 0.15, "runs": 0.30, "votes": 0.20}
 ATTENTION = {"hn_points": 0.20, "reddit_score": 0.20, "upvotes": 0.20, "trending_score": 0.20}
 WEIGHTS = {**CUMULATIVE, **ATTENTION}
 LISTING_TOP_N = 10
