@@ -6,6 +6,7 @@ export type Ticker = {
   id: string; kind: string; sector: string; name: string; urls: Record<string, string>;
   oneliner: string; licence: string; is_open: boolean | null; first_seen: string;
   score: number | null; ch24: number | null; ch7: number | null; updated_at: string;
+  hype?: "proven" | "promising" | "talk" | "new" | null; hype_why?: string;
 };
 export type TapeEvent = {
   id: string; type: "release" | "trend" | "listing" | "mention" | "paper"; title: string; url: string;
@@ -31,3 +32,12 @@ export async function api<T>(path: string): Promise<T | null> {
 }
 
 export const tickerHref = (id: string) => `/t/${id.split("/").map(encodeURIComponent).join("/")}`;
+
+export type TryIt = { links: { label: string; url: string }[]; commands: { label: string; code: string }[]; cost: string;
+  licence: { verdict: "yes" | "no" | "conditions" | "check" | "api"; text: string } };
+export type Listed = { ticker: Ticker; reason: string };
+export type Collection = { key: string; title: string; description: string; items: Listed[] };
+export type FindResult = { query: string; note?: string | null; understood: { sector: string | null; collection: string | null; collection_title: string | null; keywords: string[] }; items: Listed[] };
+export type Lab = { key: string; name: string; models: number; latest: string; known: boolean };
+export type LabPage = { key: string; name: string; models: Ticker[]; timeline: { when: string; kind: "model" | "post"; title: string; ticker_id: string | null; url: string }[] };
+export type SourceHealth = { source: string; last_ok: string | null; last_run: string; last_items: number | null; last_error: string; runs_24h: number; failures_24h: number };

@@ -48,3 +48,16 @@ export function utc(iso: string | null | undefined) {
 export function fmt(x: number) {
   return Math.abs(x) >= 1000 ? Math.round(x).toLocaleString("en") : Number.isInteger(x) ? String(x) : x.toFixed(x < 1 ? 3 : 1);
 }
+
+/** Momentum in words, so a number like 2.4 means something to a newcomer. */
+export function heat(score: number | null | undefined): { word: string; cls: string } {
+  if (score == null) return { word: "No data", cls: "h-none" };
+  if (score >= 2) return { word: "Very hot", cls: "h-vhot" };
+  if (score >= 1) return { word: "Hot", cls: "h-hot" };
+  if (score >= 0) return { word: "Warm", cls: "h-warm" };
+  return { word: "Cooling", cls: "h-cool" };
+}
+export const HYPE: Record<string, { label: string; cls: string }> = {
+  proven: { label: "Proven", cls: "hy-proven" }, promising: { label: "Promising", cls: "hy-promising" },
+  talk: { label: "All talk", cls: "hy-talk" }, new: { label: "Too new", cls: "hy-new" },
+};

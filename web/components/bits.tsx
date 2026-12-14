@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { tickerHref, type Ticker } from "@/lib/api";
-import { ago, SECTOR_LABEL, signed, SOURCE_LABEL, symbol, utc } from "@/lib/format";
+import { ago, heat, SECTOR_LABEL, signed, SOURCE_LABEL, symbol, utc } from "@/lib/format";
+import { HypeBadge } from "./Badges";
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { Spotlight } from "./fx";
@@ -79,12 +80,13 @@ export function BoardTable({ title, tickers, asOf, empty, hint, kind, tip, bare 
               <tr key={t.id} style={{ "--i": i } as React.CSSProperties}>
                 <td className="rank num">{i + 1}</td>
                 <td className="tkc">
-                  <Link href={tickerHref(t.id)} className="sym one">{symbol(t.name)}</Link>
+                  <div className="symline"><Link href={tickerHref(t.id)} className="sym one">{symbol(t.name)}</Link><HypeBadge hype={t.hype} why={t.hype_why} /></div>
                   <span className="nm" title={t.name}>{t.name}</span>
                 </td>
                 <td className="hide-sm field"><SectorIcon sector={t.sector} size={13} /> {SECTOR_LABEL[t.sector] ?? t.sector}</td>
                 <td className="r">
                   <span className="num strong">{t.score == null ? "—" : t.score.toFixed(2)}</span>
+                  <span className={`heatword ${heat(t.score).cls}`}>{heat(t.score).word}</span>
                   <span className="mbar" aria-hidden><i style={{ width: `${Math.max(4, (Math.abs(t.score ?? 0) / max) * 100)}%` }} /></span>
                 </td>
                 <td className="r"><Change value={t.ch24} /></td>

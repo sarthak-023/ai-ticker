@@ -52,15 +52,15 @@ def stream_db():
 
 
 BOARD_SQL = {
-    "top": "score IS NOT NULL ORDER BY score DESC",
-    "gainers": "ch24 IS NOT NULL AND ch24 > 0 ORDER BY ch24 DESC",
-    "losers": "ch24 IS NOT NULL AND ch24 < 0 ORDER BY ch24 ASC",
-    "new": "id IN (SELECT ticker_id FROM events WHERE type='listing' AND ts > now() - interval '7 days') ORDER BY score DESC NULLS LAST",
-    "talked": """id IN (SELECT ticker_id FROM events WHERE type='mention' AND ts > now() - interval '2 days')
+    "top": "NOT hidden AND score IS NOT NULL ORDER BY score DESC",
+    "gainers": "NOT hidden AND ch24 IS NOT NULL AND ch24 > 0 ORDER BY ch24 DESC",
+    "losers": "NOT hidden AND ch24 IS NOT NULL AND ch24 < 0 ORDER BY ch24 ASC",
+    "new": "NOT hidden AND id IN (SELECT ticker_id FROM events WHERE type='listing' AND ts > now() - interval '7 days') ORDER BY score DESC NULLS LAST",
+    "talked": """NOT hidden AND id IN (SELECT ticker_id FROM events WHERE type='mention' AND ts > now() - interval '2 days')
                  ORDER BY (SELECT count(*) FROM events e WHERE e.ticker_id=tickers.id AND e.type='mention'
                            AND e.ts > now() - interval '2 days') DESC, score DESC NULLS LAST""",
 }
-TICKER_COLS = "id, kind, sector, name, urls, oneliner, licence, is_open, first_seen, score, ch24, ch7, updated_at"
+TICKER_COLS = "id, kind, sector, name, urls, oneliner, licence, is_open, first_seen, score, ch24, ch7, updated_at, hype, hype_why, hidden, hidden_why"
 
 
 @app.get("/health")
@@ -72,7 +72,7 @@ def health():
 def tape(since: str | None = None, limit: int = Query(50, le=200), type: str | None = None, sector: str | None = None,
          con=Depends(db)):
     q = """SELECT e.id, e.type, e.title, e.url, e.source, e.ts, e.ticker_id, t.name AS ticker_name, t.sector
-           FROM events e LEFT JOIN tickers t ON t.id = e.ticker_id WHERE true"""
+           FROM events e LEFT JOIN tickers t ON t.id = e.ticker_id WHERE t.hidden IS NOT TRUE"""
     args = []
     if since:
         q += " AND e.ts > %s"; args.append(since)
@@ -120,15 +120,27 @@ def sectors(con=Depends(db)):
         """SELECT sector, count(*) AS tickers, round(avg(score)::numeric, 3) AS avg_score,
                   round(avg(ch24)::numeric, 3) AS avg_ch24,
                   (array_agg(id ORDER BY score DESC NULLS LAST))[1] AS leader
-           FROM tickers GROUP BY sector ORDER BY count(*) DESC""").fetchall()}
+           FROM tickers WHERE NOT hidden GROUP BY sector ORDER BY count(*) DESC""").fetchall()}
 
 
 @app.get("/search")
 def search(q: str = Query(min_length=2), limit: int = Query(20, le=50), con=Depends(db)):
     like = f"%{q}%"
     return {"tickers": con.execute(
-        f"""SELECT {TICKER_COLS} FROM tickers WHERE name ILIKE %s OR id ILIKE %s OR oneliner ILIKE %s
+        f"""SELECT {TICKER_COLS} FROM tickers WHERE NOT hidden AND (name ILIKE %s OR id ILIKE %s OR oneliner ILIKE %s)
             ORDER BY (name ILIKE %s) DESC, score DESC NULLS LAST LIMIT %s""", (like, like, like, q + "%", limit)).fetchall()}
+
+
+@app.get("/tickers/{tid:path}/tryit")
+def ticker_tryit(tid: str, con=Depends(db)):
+    from app import tryit
+    t = con.execute("SELECT id, kind, name, urls, licence, is_open FROM tickers WHERE id=%s", (tid,)).fetchone()
+    if not t:
+        raise HTTPException(404, "no such ticker")
+    prices = {r["metric"]: r["value"] for r in con.execute(
+        """SELECT DISTINCT ON (metric) metric, value FROM signals WHERE ticker_id=%s AND metric IN ('price_in','price_out')
+           ORDER BY metric, ts DESC""", (tid,))}
+    return tryit.facts(t, prices)
 
 
 @app.get("/tickers/{tid:path}/peers")
@@ -243,3 +255,58 @@ async def stream(timeout: float = Query(0, ge=0, description="seconds before the
             await asyncio.sleep(poll)
     return StreamingResponse(gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/collections")
+def collections_index():
+    from app.collections_ import META
+    return {"collections": [{"key": k, "title": t, "description": d} for k, (t, d) in META.items()]}
+
+
+@app.get("/collections/{key}")
+def collection(key: str, limit: int = Query(20, le=50), con=Depends(db)):
+    from app.collections_ import collection as get
+    try:
+        return cached(("col", key, limit), lambda: get(con, key, limit))
+    except KeyError:
+        raise HTTPException(404, "no such collection")
+
+
+@app.get("/find")
+def find(q: str = Query(min_length=2, max_length=200), con=Depends(db)):
+    from app import finder
+    return finder.find(con, q)
+
+
+@app.get("/labs")
+def labs_index(con=Depends(db)):
+    from app import labs
+    return cached(("labs",), lambda: {"labs": labs.labs(con)})
+
+
+@app.get("/labs/{key}")
+def lab_page(key: str, con=Depends(db)):
+    from app import labs
+    d = labs.lab(con, key.lower())
+    if not d:
+        raise HTTPException(404, "no such lab")
+    return d
+
+
+@app.get("/sources")
+def sources_health(con=Depends(db)):
+    """Per source: when it last worked, how much it brought, and the latest error if it is failing."""
+    return {"sources": con.execute(
+        """SELECT source,
+             max(ts) FILTER (WHERE ok) AS last_ok, max(ts) AS last_run,
+             (SELECT items FROM source_runs r2 WHERE r2.source=r.source AND r2.ok ORDER BY ts DESC LIMIT 1) AS last_items,
+             (SELECT error FROM source_runs r3 WHERE r3.source=r.source ORDER BY ts DESC LIMIT 1) AS last_error,
+             count(*) FILTER (WHERE ts > now() - interval '1 day') AS runs_24h,
+             count(*) FILTER (WHERE ts > now() - interval '1 day' AND NOT ok) AS failures_24h
+           FROM source_runs r GROUP BY source ORDER BY source""").fetchall()}
+
+
+@app.get("/review/aliases")
+def review_aliases(con=Depends(db)):
+    from app import aliases
+    return {"unmatched": aliases.unmatched(con)}

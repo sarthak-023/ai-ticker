@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from app import enrich, score
+from app import enrich, hype, quality, score
 from app.adapters import arena, bench_openrouter, epoch, feeds, github, hf, hfevals, hn, openrouter, reddit
 from app.db import connect
 
@@ -46,7 +46,19 @@ def run_bench(con, client=None, now=None):
         out["secs"] = round(time.monotonic() - t0, 1)
         report[name] = out
         print(f"{name:16s} {out}")
+    record(con, report, now)
     return report
+
+
+def record(con, report, now):
+    """Source health: one row per source per run (P8.5.2)."""
+    for name, r in report.items():
+        if name in INGEST or name in BENCH:
+            con.execute("""INSERT INTO source_runs (source, ts, ok, items, new_events, error, secs) VALUES (%s,%s,%s,%s,%s,%s,%s)
+                           ON CONFLICT DO NOTHING""",
+                        (name, now, bool(r.get("ok")), int(r.get("items", 0) or 0), int(r.get("new_events", 0) or 0),
+                         r.get("error", "") or r.get("skipped", ""), float(r.get("secs", 0))))
+    con.commit()
 
 
 def run(con, only=None, client=None, now=None):
@@ -64,8 +76,11 @@ def run(con, only=None, client=None, now=None):
         out["secs"] = round(time.monotonic() - t0, 1)
         report[name] = out
         print(f"{name:11s} {out}")
+    record(con, report, now)
     report["score"] = score.run(con, now)
     print(f"{'score':11s} {report['score']}")
+    report["quality"] = quality.run(con)
+    report["hype"] = hype.run(con, now)
     report["enrich"] = enrich.run(con)
     print(f"{'enrich':11s} {report['enrich']}")
     return report

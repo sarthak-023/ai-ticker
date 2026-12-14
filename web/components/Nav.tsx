@@ -1,11 +1,13 @@
 "use client";
-import { BarChart3, Bell, GitCompareArrows, Star } from "lucide-react";
+import { BarChart3, Bell, Building2, Compass, GitCompareArrows, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Market", icon: BarChart3 },
+  { href: "/discover", label: "Discover", icon: Compass },
   { href: "/compare", label: "Compare", icon: GitCompareArrows },
+  { href: "/labs", label: "Companies", icon: Building2 },
   { href: "/watchlist", label: "Watchlist", icon: Star },
   { href: "/digest/today", label: "Closing bell", icon: Bell },
 ];

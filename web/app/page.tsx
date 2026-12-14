@@ -1,3 +1,4 @@
+import { Layers, LayoutGrid, Radio, Zap } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -49,15 +50,16 @@ async function Market({ searchParams }: { searchParams: PageProps<"/">["searchPa
           <p className="lede">Track new AI models, tools, open-source projects and research in one place, ranked by real traction
             from Hugging Face, GitHub, Hacker News, arXiv, AI lab blogs and OpenRouter.</p>
           <div className="cta">
-            <Link href="/compare" className="btn primary">Compare models</Link>
+            <Link href="/discover" className="btn primary">Find AI for a task</Link>
+            <Link href="/compare" className="btn">Compare models</Link>
             <Link href="/digest/today" className="btn">Today&rsquo;s summary</Link>
           </div>
         </Reveal>
         <Reveal className="summary" delay={0.08}>
-          <div><CountUp value={total} /><span>items tracked</span></div>
-          <div><CountUp value={sectors.sectors.length} /><span>fields</span></div>
-          <div><CountUp value={6} /><span>data sources</span></div>
-          <div><CountUp value={tape?.events.length ?? 0} /><span>recent events</span></div>
+          <div><Layers size={18} aria-hidden /><CountUp value={total} /><span>AI items tracked</span><small>models, tools, repos, datasets, papers</small></div>
+          <div><LayoutGrid size={18} aria-hidden /><CountUp value={sectors.sectors.length} /><span>fields</span><small>language, image, video, audio, code…</small></div>
+          <div><Radio size={18} aria-hidden /><CountUp value={6} /><span>live sources</span><small>checked every 10 minutes</small></div>
+          <div><Zap size={18} aria-hidden /><CountUp value={tape?.events.length ?? 0} /><span>latest events</span><small>releases, trends, papers, buzz</small></div>
         </Reveal>
       </section>
 

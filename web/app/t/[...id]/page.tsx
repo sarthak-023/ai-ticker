@@ -4,7 +4,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Change, SectorChip, Sparkline, Src } from "@/components/bits";
 import WatchStar from "@/components/WatchStar";
-import { api, tickerHref, type CompareData, type TickerDetail } from "@/lib/api";
+import { HypeBadge } from "@/components/Badges";
+import CopyCode from "@/components/CopyCode";
+import { api, tickerHref, type CompareData, type TickerDetail, type TryIt } from "@/lib/api";
 import { ago, compact, fmt, METRIC_LABEL, SECTOR_LABEL, SOURCE_LABEL, symbol, utc } from "@/lib/format";
 
 export default function TickerPage({ params }: PageProps<"/t/[...id]">) {
@@ -26,12 +28,14 @@ async function Detail({ params }: { params: PageProps<"/t/[...id]">["params"] })
   const peers = (await api<{ peers: { id: string; distance: number }[] }>(`/tickers/${id}/peers?n=5`))?.peers ?? [];
   const strip = peers.length && t.kind === "model" ? await api<CompareData>(`/compare?ids=${[id, ...peers.map((p) => p.id)].map(encodeURIComponent).join(",")}`) : null;
   const metrics = SHOWN.filter((m) => d.series[m]);
+  const tryit = await api<TryIt>(`/tickers/${id}/tryit`);
   return (
     <>
       <div className="hero">
         <div>
           <p className="muted small"><Link href="/">Market</Link> / <Link href={`/?sector=${t.sector}`}>{SECTOR_LABEL[t.sector] ?? t.sector}</Link></p>
           <h1>{t.name.includes(": ") ? t.name.split(": ").slice(1).join(": ") : t.name} <WatchStar id={t.id} /></h1>
+          <p className="badges"><HypeBadge hype={t.hype} why={t.hype_why} />{t.hype_why ? <span className="muted small">{t.hype_why}</span> : null}</p>
           <p className="muted"><span className="src">{symbol(t.name)}</span> · <SectorChip sector={t.sector} /> · {t.kind}{t.is_open === true ? " · open" : t.is_open === false ? " · closed" : ""}{t.licence ? ` · ${t.licence}` : ""}</p>
           <p className="lede" data-testid="oneliner">{t.oneliner || "No description yet."}</p>
           <div className="links">
@@ -41,6 +45,7 @@ async function Detail({ params }: { params: PageProps<"/t/[...id]">["params"] })
         </div>
       </div>
       <div className="grid">
+        {tryit ? <TryPanel t={tryit} /> : null}
         <section className="panel span12" aria-label="Numbers">
           <header className="panel-h"><h2>Numbers</h2><span className="src">first seen {ago(t.first_seen)}</span></header>
           <div className="kv" data-testid="numbers">
@@ -108,6 +113,31 @@ function PeerStrip({ data, self }: { data: CompareData; self: string }) {
           ))}
         </tbody>
       </table>
+    </section>
+  );
+}
+
+const VERDICT: Record<string, string> = { yes: "Yes", no: "No", conditions: "With conditions", check: "Check first", api: "Via API" };
+
+function TryPanel({ t }: { t: TryIt }) {
+  return (
+    <section className="panel span12 tryit" data-testid="tryit">
+      <header className="panel-h"><h2>How to try it</h2></header>
+      <div className="try-grid">
+        <div className="try-facts">
+          <div className="fact"><span className="k">Cost</span><p data-testid="cost">{t.cost}</p></div>
+          <div className="fact"><span className="k">Can I use it for business?</span>
+            <p><span className={`verdict v-${t.licence.verdict}`} data-testid="licence">{VERDICT[t.licence.verdict]}</span> {t.licence.text}</p></div>
+          {t.links.length ? (
+            <div className="fact"><span className="k">Open</span>
+              <ul className="trylinks">{t.links.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a></li>)}</ul></div>
+          ) : null}
+        </div>
+        <div className="try-cmds">
+          {t.commands.length ? t.commands.map((c) => <CopyCode key={c.label} label={c.label} code={c.code} />)
+            : <p className="muted">No command needed: open the links on the left.</p>}
+        </div>
+      </div>
     </section>
   );
 }
