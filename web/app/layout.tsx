@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
-import Nav, { Links } from "@/components/Nav";
+import Nav, { IconLinks, Links } from "@/components/Nav";
 import Search from "@/components/Search";
 import { LangProvider, LangSwitcher, T } from "@/components/I18n";
 import { TapeBar } from "@/components/Tape";
@@ -27,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="logo" aria-label="ai-ticker home">ai<span>·</span>ticker</Link>
           <Suspense fallback={<Links />}><Nav /></Suspense>
           <Search />
+          <IconLinks />
           <LangSwitcher />
         </header>
         <TapeBar />

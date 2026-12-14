@@ -34,7 +34,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="ai-ticker", version="0.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","), allow_methods=["GET"])
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","), allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type"])
 
 
 def db():
@@ -322,3 +322,76 @@ def sources_health(con=Depends(db)):
 def review_aliases(con=Depends(db)):
     from app import aliases
     return {"unmatched": aliases.unmatched(con)}
+
+
+# ---------- devices, alerts (P9.4) ----------
+from pydantic import BaseModel  # noqa: E402
+
+
+class RuleIn(BaseModel):
+    token: str
+    kind: str
+    sector: str | None = None
+    ticker_id: str | None = None
+    threshold: float | None = None
+
+
+class ContactIn(BaseModel):
+    token: str
+    email: str | None = None
+    telegram_chat: str | None = None
+
+
+def _device(con, token):
+    if not con.execute("SELECT 1 FROM devices WHERE token=%s", (token,)).fetchone():
+        raise HTTPException(404, "unknown device token")
+
+
+@app.post("/devices")
+def create_device(con=Depends(db)):
+    from app import alerts
+    return {"token": alerts.new_device(con)}
+
+
+@app.post("/alerts")
+def create_alert(rule: RuleIn, con=Depends(db)):
+    from app import alerts
+    _device(con, rule.token)
+    try:
+        return {"id": alerts.add_rule(con, rule.token, rule.kind, rule.sector, rule.ticker_id, rule.threshold)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/alerts")
+def list_alerts(token: str, con=Depends(db)):
+    _device(con, token)
+    rules = con.execute("""SELECT r.*, t.name AS ticker_name FROM alert_rules r LEFT JOIN tickers t ON t.id=r.ticker_id
+                           WHERE r.token=%s ORDER BY r.id""", (token,)).fetchall()
+    hits = con.execute("""SELECT h.* FROM alert_hits h JOIN alert_rules r ON r.id=h.rule_id WHERE r.token=%s
+                          ORDER BY h.ts DESC LIMIT 50""", (token,)).fetchall()
+    dev = con.execute("SELECT email, telegram_chat FROM devices WHERE token=%s", (token,)).fetchone()
+    return {"rules": rules, "hits": hits, "contact": dev}
+
+
+@app.delete("/alerts/{rule_id}")
+def delete_alert(rule_id: int, token: str, con=Depends(db)):
+    con.execute("DELETE FROM alert_rules WHERE id=%s AND token=%s", (rule_id, token))
+    con.commit()
+    return {"deleted": rule_id}
+
+
+@app.post("/devices/contact")
+def set_contact(c: ContactIn, con=Depends(db)):
+    _device(con, c.token)
+    con.execute("UPDATE devices SET email=%s, telegram_chat=%s WHERE token=%s", (c.email or None, c.telegram_chat or None, c.token))
+    con.commit()
+    return {"ok": True}
+
+
+@app.get("/alerts/feed/{token}.xml")
+def alerts_feed(token: str, con=Depends(db)):
+    from fastapi.responses import Response
+    from app import delivery
+    _device(con, token)
+    return Response(delivery.rss(con, token, os.environ.get("SITE_URL", "http://127.0.0.1:7111")), media_type="application/rss+xml")

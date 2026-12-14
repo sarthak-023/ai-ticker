@@ -1,0 +1,26 @@
+import { ab, check, done, js, open, pageErrors, until } from "./lib.mjs";
+
+const setSel = (sel, v) => js(`(() => { const s = document.querySelector('${sel}'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '${v}');
+  s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+open("/alerts");
+await until("!!document.querySelector('[data-testid=rss]')?.value");
+const before = js("document.querySelectorAll('[data-testid=rules] li:not(.muted)').length");
+setSel("[data-testid=sector]", "video");
+ab("click", "[data-testid=create]");
+const after = await until(`document.querySelectorAll('[data-testid=rules] li:not(.muted)').length > ${before} && document.querySelectorAll('[data-testid=rules] li:not(.muted)').length`, 10000);
+check("field alert created and listed", after === before + 1, js("document.querySelector('[data-testid=rules] li:last-child')?.textContent"));
+setSel("[data-testid=kind]", "watched_trending");
+await until("!!document.querySelector('[data-testid=model-q]')");
+ab("fill", "[data-testid=model-q]", "claude opus");
+const pick = await until("document.querySelector('[data-pick]')?.dataset.pick || ''", 10000);
+check("model search offers choices", !!pick, pick);
+ab("click", `[data-pick="${pick}"]`);
+ab("click", "[data-testid=create]");
+const n2 = await until(`document.querySelectorAll('[data-testid=rules] li:not(.muted)').length === ${before + 2}`, 10000);
+check("model alert created and listed", n2 === true);
+const feed = js("document.querySelector('[data-testid=rss]').value");
+const r = await fetch(feed);
+check("personal RSS feed is reachable", r.ok && (await r.text()).includes("<rss"), feed.replace(/feed\/.+/, "feed/…"));
+const errs = pageErrors();
+check("0 page errors", errs.length === 0, errs.join("; "));
+done();

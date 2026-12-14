@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from app import enrich, hype, quality, score, translate
+from app import alerts, delivery, enrich, hype, quality, score, translate
 from app.adapters import arena, bench_openrouter, civitai, epoch, feeds, github, hf, hfevals, hn, keyed, modelscope, openrouter, reddit
 from app.db import connect
 
@@ -90,6 +90,8 @@ def run(con, only=None, client=None, now=None):
     report["enrich"] = enrich.run(con)
     print(f"{'enrich':11s} {report['enrich']}")
     report["translate"] = translate.run(con)
+    report["alerts"] = alerts.evaluate(con)
+    report["delivered"] = delivery.deliver(con, client)
     return report
 
 
