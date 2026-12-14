@@ -54,35 +54,37 @@ export function Sparkline({ points, w = 120, h = 32, lowerIsBetter = false }: { 
   );
 }
 
-export function BoardTable({ title, tickers, asOf, empty, hint, kind, tip }: {
-  title: string; tickers: Ticker[]; asOf: string | null; empty: string; hint?: string; kind?: string; tip?: string;
+export function BoardTable({ title, tickers, asOf, empty, hint, kind, tip, bare }: {
+  title: string; tickers: Ticker[]; asOf: string | null; empty: string; hint?: string; kind?: string; tip?: string; bare?: boolean;
 }) {
   const Icon = kind ? BOARD_ICON[kind] : null;
   const max = Math.max(...tickers.map((t) => Math.abs(t.score ?? 0)), 0.0001);
   return (
-    <Spotlight className="panel board" data-board={title}>
-      <header className="panel-h">
-        <h2>{Icon ? <Icon size={15} className="h-ic" aria-hidden /> : null}{title}{tip ? <Tip text={tip} /> : null}</h2>
+    <section className={bare ? "board" : "panel board"} data-board={title}>
+      <header className={bare ? "board-h" : "panel-h"}>
+        {bare ? <p className="desc">{Icon ? <Icon size={14} className="h-ic" aria-hidden /> : null}{tip}</p>
+          : <h2>{Icon ? <Icon size={15} className="h-ic" aria-hidden /> : null}{title}{tip ? <Tip text={tip} /> : null}</h2>}
         <Src source="ai-ticker" ts={asOf} label="momentum" />
       </header>
       {hint ? <p className="hint">{hint}</p> : null}
       {tickers.length === 0 ? (
-        <p className="muted pad empty">{empty}</p>
+        <p className="empty">{empty}</p>
       ) : (
-        <table>
+        <table className="lb">
           <thead>
-            <tr><th className="w-rank">#</th><th>Ticker</th><th className="r w-num">Momentum</th><th className="r w-ch">24h</th><th className="w-star" aria-label="watch" /></tr>
+            <tr><th className="w-rank">#</th><th>Name</th><th className="w-field hide-sm">Field</th><th className="r w-num">Momentum</th><th className="r w-ch">24h</th><th className="w-star"><span className="sr">Watch</span></th></tr>
           </thead>
           <tbody>
             {tickers.map((t, i) => (
-              <tr key={t.id} className="row" style={{ "--i": i } as React.CSSProperties}>
+              <tr key={t.id} style={{ "--i": i } as React.CSSProperties}>
                 <td className="rank num">{i + 1}</td>
                 <td className="tkc">
                   <Link href={tickerHref(t.id)} className="sym one">{symbol(t.name)}</Link>
-                  <div className="sub"><SectorChip sector={t.sector} /><span className="nm" title={t.name}>{t.name}</span></div>
+                  <span className="nm" title={t.name}>{t.name}</span>
                 </td>
+                <td className="hide-sm field"><SectorIcon sector={t.sector} size={13} /> {SECTOR_LABEL[t.sector] ?? t.sector}</td>
                 <td className="r">
-                  <span className="num">{t.score == null ? "—" : t.score.toFixed(2)}</span>
+                  <span className="num strong">{t.score == null ? "—" : t.score.toFixed(2)}</span>
                   <span className="mbar" aria-hidden><i style={{ width: `${Math.max(4, (Math.abs(t.score ?? 0) / max) * 100)}%` }} /></span>
                 </td>
                 <td className="r"><Change value={t.ch24} /></td>
@@ -92,7 +94,7 @@ export function BoardTable({ title, tickers, asOf, empty, hint, kind, tip }: {
           </tbody>
         </table>
       )}
-    </Spotlight>
+    </section>
   );
 }
 

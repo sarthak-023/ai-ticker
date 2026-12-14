@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Change, SectorChip, Sparkline, Src } from "@/components/bits";
 import WatchStar from "@/components/WatchStar";
 import { api, tickerHref, type CompareData, type TickerDetail } from "@/lib/api";
-import { ago, compact, fmt, METRIC_LABEL, SOURCE_LABEL, symbol, utc } from "@/lib/format";
+import { ago, compact, fmt, METRIC_LABEL, SECTOR_LABEL, SOURCE_LABEL, symbol, utc } from "@/lib/format";
 
 export default function TickerPage({ params }: PageProps<"/t/[...id]">) {
   return (
@@ -30,9 +30,9 @@ async function Detail({ params }: { params: PageProps<"/t/[...id]">["params"] })
     <>
       <div className="hero">
         <div>
-          <p className="muted small"><Link href="/">Market</Link> / {t.sector}</p>
-          <h1><span className="num">{symbol(t.name)}</span> <WatchStar id={t.id} /></h1>
-          <p className="muted">{t.name} · <SectorChip sector={t.sector} /> · {t.kind}{t.is_open === true ? " · open" : t.is_open === false ? " · closed" : ""}{t.licence ? ` · ${t.licence}` : ""}</p>
+          <p className="muted small"><Link href="/">Market</Link> / <Link href={`/?sector=${t.sector}`}>{SECTOR_LABEL[t.sector] ?? t.sector}</Link></p>
+          <h1>{t.name.includes(": ") ? t.name.split(": ").slice(1).join(": ") : t.name} <WatchStar id={t.id} /></h1>
+          <p className="muted"><span className="src">{symbol(t.name)}</span> · <SectorChip sector={t.sector} /> · {t.kind}{t.is_open === true ? " · open" : t.is_open === false ? " · closed" : ""}{t.licence ? ` · ${t.licence}` : ""}</p>
           <p className="lede" data-testid="oneliner">{t.oneliner || "No description yet."}</p>
           <div className="links">
             {Object.entries(t.urls).map(([k, u]) => <a key={k} href={u} target="_blank" rel="noreferrer">{SOURCE_LABEL[k] ?? k} ↗</a>)}

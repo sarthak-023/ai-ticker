@@ -95,9 +95,9 @@ export function TapeFeed({ initial }: { initial: TapeEvent[] }) {
   const reduce = useReducedMotion();
   const shown = (filter === "all" ? events : events.filter((e) => e.type === filter)).slice(0, 40);
   return (
-    <section className="panel feed spot" aria-live="polite">
+    <section className="panel feed" aria-live="polite">
       <header className="panel-h">
-        <h2>Live tape</h2>
+        <h2>Live feed</h2>
         <span className={`livedot ${live}`}><i className="pulse" aria-hidden />{live === "live" ? "streaming" : live === "polling" ? "polling every 20 s" : "connecting…"}</span>
       </header>
       <div className="filters" role="tablist" aria-label="Filter the tape">
