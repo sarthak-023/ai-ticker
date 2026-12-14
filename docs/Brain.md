@@ -20,6 +20,8 @@ A live stock-market-style terminal for AI models, tools and open-source repos, p
 - 2026-12-14: Closed models with no public traction signals (no stars/downloads/mentions) get no momentum score; their pages say so.
 - 2026-12-14: Hugging Face `/api/trending` accepts limit ≤ 20 per type (30 returns 400), so a second call fetches the top 100 models by trending score.
 
+- 2026-12-14: Deployed. Web: https://ai-ticker.vercel.app (Vercel project `ai-ticker`, root `web/`). API: https://ai-ticker-api.vercel.app (Vercel project `ai-ticker-api`, root `backend/`, FastAPI as a Python function, `api/index.py`). DB: Neon `ai-ticker-db`, free plan, created via the Vercel Marketplace and connected to `ai-ticker-api` (DATABASE_URL in its env; pulled to the git-ignored `.env`).
+
 ## Sources
 | Source | Signals | Access |
 |---|---|---|
