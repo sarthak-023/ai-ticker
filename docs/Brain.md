@@ -15,6 +15,11 @@ A live stock-market-style terminal for AI models, tools and open-source repos, p
 - 2026-12-14: Papers come from HF daily papers, not the raw arXiv RSS. The raw feed for cs.AI+CL+CV+LG had 858 papers in one day (measured), which would flood the tape and has no traction signal; HF daily papers are arXiv papers with upvotes.
 - 2026-12-14: **Compare feature added** (user request): every model page shows its peers side by side with all available benchmarks. Benchmarks come only from published sources, each labelled with its source, date and whether it is independent or self-reported. No mixing of scores run under different settings in one column.
 
+- 2026-12-14: Production ingest runs `python -m app.ingest` directly in GitHub Actions against Neon (no serverless time limit). `POST /ingest/run` exists for other schedulers.
+- 2026-12-14: Artificial Analysis scores come from OpenRouter's public models API (`benchmarks.artificial_analysis`, 228 models); a direct AA key is optional.
+- 2026-12-14: Closed models with no public traction signals (no stars/downloads/mentions) get no momentum score; their pages say so.
+- 2026-12-14: Hugging Face `/api/trending` accepts limit ≤ 20 per type (30 returns 400), so a second call fetches the top 100 models by trending score.
+
 ## Sources
 | Source | Signals | Access |
 |---|---|---|
