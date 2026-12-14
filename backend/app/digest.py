@@ -11,8 +11,8 @@ from psycopg.types.json import Jsonb
 N = 10
 
 
-def build(con, now):
-    since = now - timedelta(hours=24)
+def build(con, now, hours=24):
+    since = now - timedelta(hours=hours)
     picks, seen = [], set()
 
     def add(rows, limit, make):
@@ -25,9 +25,11 @@ def build(con, now):
             picks.append(make(r))
             n += 1
 
-    gainers = con.execute("""SELECT id AS ticker_id, name, sector, ch24, score FROM tickers
-                             WHERE ch24 > 0 ORDER BY ch24 DESC LIMIT 10""").fetchall()
-    add(gainers, 3, lambda r: {"title": f"{r['name']} gained {r['ch24']:+.2f} momentum in 24 h", "ticker_id": r["ticker_id"],
+    ch = "ch7" if hours > 24 else "ch24"
+    span = "this week" if hours > 24 else "in 24 h"
+    gainers = con.execute(f"""SELECT id AS ticker_id, name, sector, {ch} AS ch, score FROM tickers
+                             WHERE {ch} > 0 AND NOT hidden ORDER BY {ch} DESC LIMIT 10""").fetchall()
+    add(gainers, 3, lambda r: {"title": f"{r['name']} gained {r['ch']:+.2f} momentum {span}", "ticker_id": r["ticker_id"],
                                "sector": r["sector"], "detail": "gainer", "url": ""})
     listings = con.execute("""SELECT e.ticker_id, e.title, e.url, t.sector FROM events e JOIN tickers t ON t.id=e.ticker_id
                               WHERE e.type='listing' AND e.ts > %s ORDER BY t.score DESC NULLS LAST LIMIT 10""", (since,)).fetchall()
@@ -36,7 +38,7 @@ def build(con, now):
     add(labs, 2, lambda r: {"title": r["title"], "ticker_id": None, "sector": None, "detail": "lab post", "url": r["url"]})
     papers = con.execute("""SELECT t.id AS ticker_id, t.name, s.value FROM tickers t
                             JOIN LATERAL (SELECT value FROM signals WHERE ticker_id=t.id AND metric='upvotes' ORDER BY ts DESC LIMIT 1) s ON true
-                            WHERE t.kind='paper' AND t.first_seen > %s - interval '3 days' ORDER BY s.value DESC LIMIT 5""", (now,)).fetchall()
+                            WHERE t.kind='paper' AND t.first_seen > %s ORDER BY s.value DESC LIMIT 5""", (now - timedelta(hours=max(hours, 72)),)).fetchall()
     add(papers, 1, lambda r: {"title": f"Paper of the day: {r['name']} ({int(r['value'])} upvotes)", "ticker_id": r["ticker_id"],
                               "sector": "research", "detail": "paper", "url": ""})
     talked = con.execute("""SELECT e.ticker_id, count(*) AS n, max(t.name) AS name, max(t.sector) AS sector FROM events e
@@ -44,7 +46,7 @@ def build(con, now):
                             GROUP BY e.ticker_id ORDER BY n DESC LIMIT 5""", (since,)).fetchall()
     add(talked, 1, lambda r: {"title": f"Most discussed: {r['name']} ({r['n']} threads)", "ticker_id": r["ticker_id"],
                               "sector": r["sector"], "detail": "buzz", "url": ""})
-    top = con.execute("SELECT id AS ticker_id, name, sector, score FROM tickers WHERE score IS NOT NULL ORDER BY score DESC LIMIT 30").fetchall()
+    top = con.execute("SELECT id AS ticker_id, name, sector, score FROM tickers WHERE score IS NOT NULL AND NOT hidden ORDER BY score DESC LIMIT 30").fetchall()
     add(top, N, lambda r: {"title": f"{r['name']} leads {r['sector']} momentum ({r['score']:.2f})", "ticker_id": r["ticker_id"],
                            "sector": r["sector"], "detail": "top", "url": ""})
     kinds = [p["detail"] for p in picks]

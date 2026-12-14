@@ -99,9 +99,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="comma-separated sources")
     ap.add_argument("--bench", action="store_true", help="refresh benchmark sources instead")
+    ap.add_argument("--digest", action="store_true", help="write today's closing bell and this week's newsletter")
     a = ap.parse_args()
     with connect() as con:
-        if a.bench:
+        if a.digest:
+            from app import digest, weekly
+            now = datetime.now(timezone.utc)
+            print(digest.run(con, now), weekly.run(con, now))
+        elif a.bench:
             run_bench(con)
         else:
             run(con, a.only.split(",") if a.only else None)

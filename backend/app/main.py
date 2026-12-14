@@ -395,3 +395,54 @@ def alerts_feed(token: str, con=Depends(db)):
     from app import delivery
     _device(con, token)
     return Response(delivery.rss(con, token, os.environ.get("SITE_URL", "http://127.0.0.1:7111")), media_type="application/rss+xml")
+
+
+# ---------- weekly newsletter (P9.5) ----------
+class SubIn(BaseModel):
+    email: str
+
+
+@app.get("/weekly/{week}")
+def weekly_page(week: str, con=Depends(db)):
+    row = (con.execute("SELECT * FROM weeklies ORDER BY week DESC LIMIT 1").fetchone() if week == "latest"
+           else con.execute("SELECT * FROM weeklies WHERE week=%s", (week,)).fetchone())
+    if not row:
+        raise HTTPException(404, "no weekly digest yet")
+    return row
+
+
+@app.get("/weekly.rss")
+def weekly_rss(con=Depends(db)):
+    from xml.sax.saxutils import escape
+    from fastapi.responses import Response
+    site = os.environ.get("SITE_URL", "http://127.0.0.1:7111")
+    items = "".join(
+        f"<item><title>Weekly — {w['week']}</title><link>{site}/weekly/{w['week']}</link><guid>{site}/weekly/{w['week']}</guid>"
+        f"<description>{escape(w['text'] + '<ul>' + ''.join(f'<li>{escape(i['title'])}</li>' for i in w['items']) + '</ul>')}</description></item>"
+        for w in con.execute("SELECT * FROM weeklies ORDER BY week DESC LIMIT 20"))
+    return Response('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>ai-ticker weekly</title>'
+                    f"<link>{site}/weekly/latest</link><description>The week in AI.</description>{items}</channel></rss>",
+                    media_type="application/rss+xml")
+
+
+@app.post("/subscribe")
+def subscribe(s: SubIn, con=Depends(db)):
+    from app import weekly
+    try:
+        return weekly.subscribe(con, s.email)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/subscribe/confirm")
+def subscribe_confirm(token: str, con=Depends(db)):
+    from app import weekly
+    if not weekly.confirm(con, token):
+        raise HTTPException(404, "unknown or used link")
+    return {"confirmed": True}
+
+
+@app.get("/trends")
+def trends(days: int = Query(30, le=180), con=Depends(db)):
+    from app import trends as t
+    return cached(("trends", days), lambda: t.trends(con, days))

@@ -18,7 +18,7 @@ async function Bell({ params }: { params: PageProps<"/digest/[day]">["params"] }
         <div>
           <h1>Closing bell{d ? ` · ${d.date}` : ""}</h1>
           <p className="lede">The day in AI in one minute: {d ? d.text : "no digest yet for this day."}</p>
-          <div className="links"><a href={`${PUBLIC_API}/digest.rss`}>RSS feed</a><Link href="/">Back to the market</Link></div>
+          <div className="links"><a href={`${PUBLIC_API}/digest.rss`}>RSS feed</a><Link href="/weekly/latest">This week</Link><Link href="/">Back to the market</Link></div>
         </div>
       </div>
       {d ? (
