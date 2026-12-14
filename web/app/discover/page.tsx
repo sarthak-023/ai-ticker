@@ -8,6 +8,8 @@ import { SectorIcon } from "@/components/icons";
 import { api, tickerHref, type Collection, type FindResult, type Listed } from "@/lib/api";
 import { SECTOR_LABEL } from "@/lib/format";
 
+export const metadata = { title: "Find AI for a task", description: "Describe what you want to do and get a ranked shortlist of AI models and tools, with reasons." };
+
 export default function Discover({ searchParams }: PageProps<"/discover">) {
   return (
     <>

@@ -10,6 +10,16 @@ import Oneliner from "@/components/Oneliner";
 import { api, tickerHref, type CompareData, type TickerDetail, type TryIt } from "@/lib/api";
 import { ago, compact, fmt, METRIC_LABEL, SECTOR_LABEL, SOURCE_LABEL, symbol, utc } from "@/lib/format";
 
+export async function generateMetadata({ params }: PageProps<"/t/[...id]">): Promise<import("next").Metadata> {
+  const id = (await params).id.map(decodeURIComponent).join("/");
+  const d = await api<TickerDetail>(`/tickers/${id}`);
+  if (!d) return { title: "Not found" };
+  const name = d.ticker.name.includes(": ") ? d.ticker.name.split(": ").slice(1).join(": ") : d.ticker.name;
+  const description = d.ticker.oneliner || `${name}: momentum, benchmarks and how to try it, with sources.`;
+  const image = `/og/ticker?id=${encodeURIComponent(id)}`;
+  return { title: name, description, openGraph: { title: name, description, images: [image] }, twitter: { card: "summary_large_image", images: [image] } };
+}
+
 export default function TickerPage({ params }: PageProps<"/t/[...id]">) {
   return (
     <Suspense fallback={<p className="muted">Loading…</p>}>

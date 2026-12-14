@@ -5,6 +5,8 @@ import { T } from "@/components/I18n";
 import { api, type Lab } from "@/lib/api";
 import { ago } from "@/lib/format";
 
+export const metadata = { title: "AI labs and companies", description: "Every model and announcement from each AI company on one timeline." };
+
 export default function LabsPage() {
   return (
     <>

@@ -13,6 +13,8 @@ const CAT: Record<string, string> = {
 };
 const STARTERS = ["or:anthropic/claude-opus-5.5", "or:openai/gpt-6.3-astra", "or:google/gemini-4-carbon", "hf:Qwen/Qwen4-35B-A3B"];
 
+export const metadata = { title: "Compare AI models", description: "Every published benchmark, side by side, with sources and dates." };
+
 export default function ComparePage({ searchParams }: PageProps<"/compare">) {
   return (
     <>

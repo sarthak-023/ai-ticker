@@ -12,7 +12,8 @@ const sans = Inter({ variable: "--font-sans", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ai-ticker — the live market for AI",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:7111"),
+  title: { default: "ai-ticker — the live market for AI", template: "%s · ai-ticker" },
   description: "What's moving in AI right now: models, tools, open-source repos and papers, priced by real traction, with every number sourced.",
 };
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };

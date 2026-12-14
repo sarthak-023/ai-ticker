@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { api, type SourceHealth } from "@/lib/api";
 import { ago, SOURCE_LABEL, utc } from "@/lib/format";
 
+export const metadata = { title: "Data freshness", description: "When each data source last delivered." };
+
 export default function Status() {
   return (
     <>
