@@ -56,3 +56,34 @@ def test_new_event_reaches_client_within_15s(con, monkeypatch):
     server.should_exit = True
     assert got and got["id"] == "late-paper" and got["ticker_name"] == "Model 0"
     assert elapsed < 15 and beats >= 1
+
+
+def test_idle_streams_do_not_starve_other_requests(con, monkeypatch):
+    """60 open streams (more than the 40-thread pool) must not block a normal request."""
+    from contextlib import contextmanager
+    dsn = url(test=True)
+
+    @contextmanager
+    def factory():
+        c = connect(dsn); c.autocommit = True
+        try:
+            yield c
+        finally:
+            c.close()
+    main.app.dependency_overrides[main.stream_db] = lambda: factory
+    port = free_port()
+    server = uvicorn.Server(uvicorn.Config(main.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
+    threading.Thread(target=server.run, daemon=True).start()
+    while not server.started:
+        time.sleep(0.05)
+    clients = [httpx.Client(timeout=30) for _ in range(60)]
+    streams = [c.stream("GET", f"http://127.0.0.1:{port}/stream?timeout=20&poll=5") for c in clients]
+    for s in streams:
+        s.__enter__()
+    t0 = time.monotonic()
+    r = httpx.get(f"http://127.0.0.1:{port}/health", timeout=10)
+    took = time.monotonic() - t0
+    for s in streams:
+        s.__exit__(None, None, None)
+    server.should_exit = True
+    assert r.status_code == 200 and took < 2, took

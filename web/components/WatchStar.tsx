@@ -22,7 +22,9 @@ function writeWatch(ids: string[]) {
 
 export default function WatchStar({ id }: { id: string }) {
   const [on, setOn] = useState(false);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
+    setReady(true);
     const sync = () => setOn(readWatch().includes(id));
     sync();
     window.addEventListener("watch-change", sync);
@@ -34,6 +36,7 @@ export default function WatchStar({ id }: { id: string }) {
       aria-pressed={on}
       aria-label={on ? "Remove from watchlist" : "Add to watchlist"}
       data-watch={id}
+      data-ready={ready ? "1" : undefined}
       onClick={() => {
         const ids = readWatch();
         writeWatch(on ? ids.filter((x) => x !== id) : [...ids, id]);

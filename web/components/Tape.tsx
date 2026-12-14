@@ -37,15 +37,29 @@ function useTape(initial: TapeEvent[], limit: number) {
         } catch { /* keep trying */ }
       }, 20000);
     };
-    try {
-      es = new EventSource(`${PUBLIC_API}/stream`);
-      es.onopen = () => setLive("live");
-      es.addEventListener("tape", (m) => add([JSON.parse((m as MessageEvent).data)]));
-      es.onerror = () => { if (es?.readyState === EventSource.CLOSED) startPolling(); };
-    } catch {
-      startPolling();
-    }
-    return () => { es?.close(); if (poll) clearInterval(poll); };
+    const connect = () => {
+      try {
+        es = new EventSource(`${PUBLIC_API}/stream`);
+        es.onopen = () => setLive("live");
+        es.addEventListener("tape", (m) => add([JSON.parse((m as MessageEvent).data)]));
+        es.onerror = () => { if (es?.readyState === EventSource.CLOSED) startPolling(); };
+      } catch {
+        startPolling();
+      }
+    };
+    // A page kept in the back/forward cache must release its stream: browsers allow only ~6
+    // connections per host over HTTP/1.1, and held streams would block every other request.
+    const hide = () => { es?.close(); es = null; };
+    const show = (e: PageTransitionEvent) => { if (e.persisted && !es) connect(); };
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", show);
+    connect();
+    return () => {
+      es?.close();
+      if (poll) clearInterval(poll);
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", show);
+    };
   }, [limit]);
   return { events, live };
 }

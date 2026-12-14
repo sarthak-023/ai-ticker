@@ -1,6 +1,7 @@
 """ai-ticker API: a live market terminal for AI models, tools and repos.
 
 Every number the API returns carries where it came from and when (source + ts/as_of)."""
+import asyncio
 import hmac
 import json
 import os
@@ -11,6 +12,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Qu
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -211,27 +213,33 @@ HEARTBEAT = 20.0
 
 
 @app.get("/stream")
-def stream(timeout: float = Query(0, ge=0, description="seconds before the server ends the stream; 0 = never"),
-           poll: float = Query(3.0, ge=0.2, le=30), conn=Depends(stream_db)):
-    """Server-sent events: every newly stored tape event, as it is stored. Heartbeat comment every 20 s."""
-    def gen():
-        start = last_beat = time.monotonic()
+async def stream(timeout: float = Query(0, ge=0, description="seconds before the server ends the stream; 0 = never"),
+                 poll: float = Query(3.0, ge=0.2, le=30), conn=Depends(stream_db)):
+    """Server-sent events: every newly stored tape event, as it is stored. Heartbeat comment every 20 s.
+    Async: an idle stream holds no worker thread; only the short database read runs in the threadpool."""
+    def read_cursor():
         with conn() as con:
-            cursor = con.execute("SELECT coalesce(max(inserted_at), now()) AS t FROM events").fetchone()["t"]
+            return con.execute("SELECT coalesce(max(inserted_at), now()) AS t FROM events").fetchone()["t"]
+
+    def read_new(cursor):
+        with conn() as con:
+            return con.execute(
+                """SELECT e.id, e.type, e.title, e.url, e.source, e.ts, e.ticker_id, e.inserted_at,
+                          t.name AS ticker_name, t.sector
+                   FROM events e LEFT JOIN tickers t ON t.id = e.ticker_id
+                   WHERE e.inserted_at > %s ORDER BY e.inserted_at LIMIT 200""", (cursor,)).fetchall()
+
+    async def gen():
+        start = last_beat = time.monotonic()
+        cursor = await run_in_threadpool(read_cursor)
         yield "retry: 5000\n\n"
         while not timeout or time.monotonic() - start < timeout:
-            with conn() as con:
-                rows = con.execute(
-                    """SELECT e.id, e.type, e.title, e.url, e.source, e.ts, e.ticker_id, e.inserted_at,
-                              t.name AS ticker_name, t.sector
-                       FROM events e LEFT JOIN tickers t ON t.id = e.ticker_id
-                       WHERE e.inserted_at > %s ORDER BY e.inserted_at LIMIT 200""", (cursor,)).fetchall()
-            for r in rows:
+            for r in await run_in_threadpool(read_new, cursor):
                 cursor = r["inserted_at"]
                 yield f"id: {r['id']}\nevent: tape\ndata: {json.dumps(jsonable_encoder(r))}\n\n"
             if time.monotonic() - last_beat >= HEARTBEAT:
                 last_beat = time.monotonic()
                 yield ": heartbeat\n\n"
-            time.sleep(poll)
+            await asyncio.sleep(poll)
     return StreamingResponse(gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
