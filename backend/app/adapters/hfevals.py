@@ -24,7 +24,7 @@ def fetch(client, con):
         try:
             out[mid] = client.get(API.format(id=mid), params={"expand[]": "evalResults"}, timeout=20).raise_for_status().json()
         except Exception as e:  # noqa: BLE001
-            print("hfevals", mid, e)
+            print("hfevals", mid, getattr(getattr(e, "response", None), "status_code", type(e).__name__))  # 401 = gated repo
     return out
 
 
