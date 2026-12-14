@@ -41,14 +41,15 @@ def default_client():
 
 
 def run(con, client=None, limit=200):
-    """Fill missing one-liners for up to `limit` tickers, best-scored first."""
+    """Fill missing one-liners: Claude for up to `limit` tickers (best-scored first), the source
+    description for all the rest (cheap, so no limit)."""
     client = default_client() if client is None else (client or None)   # False = force no Claude
     rows = con.execute("""SELECT id, name, kind, sector, description FROM tickers WHERE oneliner = ''
-                          ORDER BY score DESC NULLS LAST LIMIT %s""", (limit,)).fetchall()
+                          ORDER BY score DESC NULLS LAST""").fetchall()
     by = {"claude": 0, "description": 0, "none": 0}
-    for t in rows:
+    for i, t in enumerate(rows):
         line, how = "", "none"
-        if client:
+        if client and i < limit:
             try:
                 line, how = from_claude(client, t), "claude"
             except Exception as e:  # noqa: BLE001 - fall back to the description

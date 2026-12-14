@@ -34,8 +34,9 @@ def test_history_changes_and_listing(con):
     assert "t0" in {x["ticker_id"] for x in rows}
 
 
-def test_listing_once_even_if_rerun(con):
+def test_first_run_is_baseline_then_listing_once(con):
     seed(con)
+    assert score.run(con, NOW - timedelta(hours=1))["listings"] == 0          # baseline: nothing is "new" yet
     score.run(con, NOW)
     first = con.execute("SELECT count(*) AS n FROM events WHERE type='listing'").fetchone()["n"]
     score.run(con, NOW)

@@ -104,7 +104,10 @@ def run(con, now):
 
 
 def listings(con, scores, meta, now):
-    """A ticker 'lists' the first time it enters its sector's top N. One listing event per ticker, ever."""
+    """A ticker 'lists' the first time it enters its sector's top N. One listing event per ticker, ever.
+    The very first scoring run only sets the baseline: with no earlier scores, everything would be 'new'."""
+    if not con.execute("SELECT 1 FROM signals WHERE metric='score' AND ts < %s LIMIT 1", (now,)).fetchone():
+        return 0
     already = {r["ticker_id"] for r in con.execute("SELECT ticker_id FROM events WHERE type='listing'")}
     by = defaultdict(list)
     for tid, s in scores.items():

@@ -7,6 +7,8 @@ module.exports = {
       script: ".venv/bin/uvicorn",
       args: "app.main:app --host 127.0.0.1 --port 7110",
       interpreter: "none",
+      // Local dev reads the dev database; production reads Neon (DATABASE_URL in .env / Vercel).
+      env: { DATABASE_URL: process.env.DATABASE_URL || "postgresql://ticker:ticker@127.0.0.1:5450/ticker_dev" },
       autorestart: true, max_restarts: 10, restart_delay: 3000, time: true,
     },
     {
