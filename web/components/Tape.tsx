@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { EVENT_ICON } from "./icons";
 import { PUBLIC_API, tickerHref, type TapeEvent } from "@/lib/api";
 import { ago, SOURCE_LABEL } from "@/lib/format";
 
@@ -82,24 +84,51 @@ export function TapeBar() {
   );
 }
 
+const FILTERS: { key: TapeEvent["type"] | "all"; label: string }[] = [
+  { key: "all", label: "Everything" }, { key: "release", label: "Releases" }, { key: "listing", label: "New listings" },
+  { key: "trend", label: "Trending" }, { key: "paper", label: "Papers" }, { key: "mention", label: "Buzz" },
+];
+
 export function TapeFeed({ initial }: { initial: TapeEvent[] }) {
-  const { events, live } = useTape(initial, 40);
+  const { events, live } = useTape(initial, 60);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
+  const reduce = useReducedMotion();
+  const shown = (filter === "all" ? events : events.filter((e) => e.type === filter)).slice(0, 40);
   return (
-    <section className="panel feed" aria-live="polite">
+    <section className="panel feed spot" aria-live="polite">
       <header className="panel-h">
         <h2>Live tape</h2>
-        <span className={`livedot ${live}`}>{live === "live" ? "● streaming" : live === "polling" ? "polling every 20 s" : "connecting…"}</span>
+        <span className={`livedot ${live}`}><i className="pulse" aria-hidden />{live === "live" ? "streaming" : live === "polling" ? "polling every 20 s" : "connecting…"}</span>
       </header>
+      <div className="filters" role="tablist" aria-label="Filter the tape">
+        {FILTERS.map((f) => {
+          const I = f.key === "all" ? null : EVENT_ICON[f.key];
+          return (
+            <button key={f.key} role="tab" aria-selected={filter === f.key} className={`fchip ${filter === f.key ? "on" : ""}`} onClick={() => setFilter(f.key)}>
+              {I ? <I size={13} aria-hidden /> : null}{f.label}
+            </button>
+          );
+        })}
+      </div>
       <ol className="events" data-testid="tape">
-        {events.map((e) => (
-          <li key={e.id} className={`ev t-${e.type}`} data-event={e.id}>
-            <span className="etype">{TYPE_LABEL[e.type]}</span>
-            <span className="etitle">
-              {e.ticker_id ? <Link href={tickerHref(e.ticker_id)}>{e.title}</Link> : <a href={e.url} target="_blank" rel="noreferrer">{e.title}</a>}
-            </span>
-            <span className="src" title={e.ts}>{SOURCE_LABEL[e.source] ?? e.source} · {ago(e.ts)}</span>
-          </li>
-        ))}
+        <AnimatePresence initial={false}>
+          {shown.map((e) => {
+            const I = EVENT_ICON[e.type];
+            return (
+              <motion.li key={e.id} layout={!reduce} className={`ev t-${e.type}`} data-event={e.id}
+                initial={reduce ? false : { opacity: 0, x: -16, backgroundColor: "rgba(34,211,238,0.18)" }}
+                animate={{ opacity: 1, x: 0, backgroundColor: "rgba(34,211,238,0)" }} exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
+                <span className="etype"><I size={13} aria-hidden />{TYPE_LABEL[e.type]}</span>
+                <span className="etitle">
+                  {e.ticker_id ? <Link href={tickerHref(e.ticker_id)}>{e.title}</Link> : <a href={e.url} target="_blank" rel="noreferrer">{e.title}</a>}
+                </span>
+                <span className="src" title={e.ts}>{SOURCE_LABEL[e.source] ?? e.source} · {ago(e.ts)}</span>
+              </motion.li>
+            );
+          })}
+        </AnimatePresence>
+        {!shown.length ? <li className="muted pad">Nothing of this kind in the last events.</li> : null}
       </ol>
     </section>
   );

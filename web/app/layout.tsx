@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+import Nav, { Links } from "@/components/Nav";
 import Search from "@/components/Search";
 import { TapeBar } from "@/components/Tape";
 import "./globals.css";
@@ -12,20 +14,16 @@ export const metadata: Metadata = {
   title: "ai-ticker — the live market for AI",
   description: "What's moving in AI right now: models, tools, open-source repos and papers, priced by real traction, with every number sourced.",
 };
-export const viewport: Viewport = { themeColor: "#07090d", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#050816", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
+        <div className="bg" aria-hidden />
         <header className="top">
           <Link href="/" className="logo" aria-label="ai-ticker home">ai<span>·</span>ticker</Link>
-          <nav aria-label="Main">
-            <Link href="/">Market</Link>
-            <Link href="/compare">Compare</Link>
-            <Link href="/watchlist">Watchlist</Link>
-            <Link href="/digest/today">Closing bell</Link>
-          </nav>
+          <Suspense fallback={<Links />}><Nav /></Suspense>
           <Search />
         </header>
         <TapeBar />

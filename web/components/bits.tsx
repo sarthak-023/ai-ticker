@@ -1,7 +1,21 @@
 import Link from "next/link";
 import { tickerHref, type Ticker } from "@/lib/api";
 import { ago, SECTOR_LABEL, signed, SOURCE_LABEL, symbol, utc } from "@/lib/format";
+import { Info } from "lucide-react";
+import type { ReactNode } from "react";
+import { Spotlight } from "./fx";
+import { BOARD_ICON, SectorIcon } from "./icons";
 import WatchStar from "./WatchStar";
+
+/** A small (i) that explains a term on hover or keyboard focus. */
+export function Tip({ text }: { text: string }) {
+  return (
+    <span className="tip" tabIndex={0} aria-label={text}>
+      <Info size={13} aria-hidden />
+      <span role="tooltip">{text}</span>
+    </span>
+  );
+}
 
 /** Where a number came from and when. Shown next to every number on the site. */
 export function Src({ source, ts, label }: { source: string; ts?: string | null; label?: string }) {
@@ -19,7 +33,7 @@ export function Change({ value, digits = 2 }: { value: number | null | undefined
 }
 
 export function SectorChip({ sector }: { sector: string }) {
-  return <span className={`chip sec-${sector}`}>{SECTOR_LABEL[sector] ?? sector}</span>;
+  return <span className={`chip sec-${sector}`}><SectorIcon sector={sector} size={11} />{SECTOR_LABEL[sector] ?? sector}</span>;
 }
 
 export function Sparkline({ points, w = 120, h = 32, lowerIsBetter = false }: { points: [string, number][]; w?: number; h?: number; lowerIsBetter?: boolean }) {
@@ -40,29 +54,37 @@ export function Sparkline({ points, w = 120, h = 32, lowerIsBetter = false }: { 
   );
 }
 
-export function BoardTable({ title, tickers, asOf, empty, hint }: { title: string; tickers: Ticker[]; asOf: string | null; empty: string; hint?: string }) {
+export function BoardTable({ title, tickers, asOf, empty, hint, kind, tip }: {
+  title: string; tickers: Ticker[]; asOf: string | null; empty: string; hint?: string; kind?: string; tip?: string;
+}) {
+  const Icon = kind ? BOARD_ICON[kind] : null;
+  const max = Math.max(...tickers.map((t) => Math.abs(t.score ?? 0)), 0.0001);
   return (
-    <section className="panel board" data-board={title}>
+    <Spotlight className="panel board" data-board={title}>
       <header className="panel-h">
-        <h2>{title}</h2>
+        <h2>{Icon ? <Icon size={15} className="h-ic" aria-hidden /> : null}{title}{tip ? <Tip text={tip} /> : null}</h2>
         <Src source="ai-ticker" ts={asOf} label="momentum" />
       </header>
       {hint ? <p className="hint">{hint}</p> : null}
       {tickers.length === 0 ? (
-        <p className="muted pad">{empty}</p>
+        <p className="muted pad empty">{empty}</p>
       ) : (
         <table>
           <thead>
-            <tr><th>Ticker</th><th className="r w-num">Momentum</th><th className="r w-ch">24h</th><th className="w-star" aria-label="watch" /></tr>
+            <tr><th className="w-rank">#</th><th>Ticker</th><th className="r w-num">Momentum</th><th className="r w-ch">24h</th><th className="w-star" aria-label="watch" /></tr>
           </thead>
           <tbody>
-            {tickers.map((t) => (
-              <tr key={t.id}>
+            {tickers.map((t, i) => (
+              <tr key={t.id} className="row" style={{ "--i": i } as React.CSSProperties}>
+                <td className="rank num">{i + 1}</td>
                 <td className="tkc">
-                  <div className="tk"><Link href={tickerHref(t.id)} className="sym">{symbol(t.name)}</Link><SectorChip sector={t.sector} /></div>
-                  <div className="nm" title={t.name}>{t.name}</div>
+                  <Link href={tickerHref(t.id)} className="sym one">{symbol(t.name)}</Link>
+                  <div className="sub"><SectorChip sector={t.sector} /><span className="nm" title={t.name}>{t.name}</span></div>
                 </td>
-                <td className="r num">{t.score == null ? "—" : t.score.toFixed(2)}</td>
+                <td className="r">
+                  <span className="num">{t.score == null ? "—" : t.score.toFixed(2)}</span>
+                  <span className="mbar" aria-hidden><i style={{ width: `${Math.max(4, (Math.abs(t.score ?? 0) / max) * 100)}%` }} /></span>
+                </td>
                 <td className="r"><Change value={t.ch24} /></td>
                 <td className="r"><WatchStar id={t.id} /></td>
               </tr>
@@ -70,6 +92,15 @@ export function BoardTable({ title, tickers, asOf, empty, hint }: { title: strin
           </tbody>
         </table>
       )}
-    </section>
+    </Spotlight>
+  );
+}
+
+export function Panel({ title, right, children, className, ...rest }: { title: ReactNode; right?: ReactNode; children: ReactNode; className?: string } & Record<string, unknown>) {
+  return (
+    <Spotlight className={`panel ${className ?? ""}`} {...rest}>
+      <header className="panel-h"><h2>{title}</h2>{right}</header>
+      {children}
+    </Spotlight>
   );
 }

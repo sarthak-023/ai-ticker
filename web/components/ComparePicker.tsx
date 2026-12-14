@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PUBLIC_API, type Ticker } from "@/lib/api";
 
-export default function ComparePicker({ ids }: { ids: string[] }) {
+export default function ComparePicker({ ids, names = {} }: { ids: string[]; names?: Record<string, string> }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Ticker[]>([]);
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function ComparePicker({ ids }: { ids: string[] }) {
         </ul>
       ) : null}
       {ids.length ? (
-        <div className="chips">{ids.map((i) => <a key={i} href="#" onClick={(e) => { e.preventDefault(); go(ids.filter((x) => x !== i)); }}>{i} ✕</a>)}</div>
+        <div className="chips">{ids.map((i) => <a key={i} href="#" title={`Remove ${names[i] ?? i}`} onClick={(e) => { e.preventDefault(); go(ids.filter((x) => x !== i)); }}>{names[i] ?? i} ✕</a>)}</div>
       ) : null}
     </div>
   );

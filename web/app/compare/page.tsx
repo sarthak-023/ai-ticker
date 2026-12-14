@@ -38,7 +38,11 @@ async function Body({ searchParams }: { searchParams: PageProps<"/compare">["sea
   const models = data?.models ?? [];
   return (
     <div className="grid">
-      <section className="panel span12"><ComparePicker ids={models.map((m) => m.id)} /></section>
+      <section className="panel span12"><ComparePicker ids={models.map((m) => m.id)} names={Object.fromEntries(models.map((m) => [m.id, m.name]))} /></section>
+      <p className="span12 legend">
+        <span className="lg best-sw" /> best in the row · <span className="selfrep">amber note</span> = the lab&rsquo;s own claim, not independently checked ·
+        hover a value to see how it was measured
+      </p>
       <section className="panel span12 cmp" data-testid="compare">
         {!data || !models.length ? <p className="pad muted">Add models above to compare them.</p> : (
           <table>
