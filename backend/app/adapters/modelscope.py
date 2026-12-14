@@ -6,7 +6,8 @@ LICENCE = {"apache license 2.0": "apache-2.0", "mit": "mit", "mit license": "mit
 
 
 def fetch(client):
-    return client.get(API, params={"page_size": 50, "sort": "downloads"}   # 100 returns 400, timeout=30).raise_for_status().json()
+    # page_size 100 returns 400; 50 is accepted
+    return client.get(API, params={"page_size": 50, "sort": "downloads"}, timeout=30).raise_for_status().json()
 
 
 def ingest(con, raw, now):
