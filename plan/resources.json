@@ -1,0 +1,72 @@
+{
+  "Documents": [
+    {
+      "label": "Plan of record",
+      "path": "/home/sarthak/ai-ticker/plan/PLAN.md"
+    },
+    {
+      "label": "Architecture",
+      "path": "/home/sarthak/ai-ticker/plan/ARCHITECTURE.md"
+    },
+    {
+      "label": "Authored task list",
+      "path": "/home/sarthak/ai-ticker/plan/TASKS.md"
+    },
+    {
+      "label": "Buildplan mirror (generated)",
+      "path": "/home/sarthak/ai-ticker/plan/BUILDPLAN.md"
+    },
+    {
+      "label": "Progress log",
+      "path": "/home/sarthak/ai-ticker/plan/PROGRESS.md"
+    },
+    {
+      "label": "Ideation",
+      "path": "/home/sarthak/ai-ticker/docs/Ideation.md"
+    },
+    {
+      "label": "Brain",
+      "path": "/home/sarthak/ai-ticker/docs/Brain.md"
+    },
+    {
+      "label": "Gap analysis",
+      "path": "/home/sarthak/ai-ticker/docs/Gap Analysis.md"
+    },
+    {
+      "label": "PRD",
+      "path": "/home/sarthak/ai-ticker/docs/PRD.md"
+    }
+  ],
+  "Code": [
+    {
+      "label": "Project root",
+      "path": "/home/sarthak/ai-ticker"
+    },
+    {
+      "label": "Plan script",
+      "path": "/home/sarthak/ai-ticker/plan/plan.py"
+    },
+    {
+      "label": "Backend (FastAPI, planned)",
+      "path": "/home/sarthak/ai-ticker/backend"
+    },
+    {
+      "label": "Web (Next.js, planned)",
+      "path": "/home/sarthak/ai-ticker/web"
+    }
+  ],
+  "Services": [
+    {
+      "label": "This cockpit",
+      "url": "http://127.0.0.1:7108"
+    },
+    {
+      "label": "API (planned, P1)",
+      "url": "http://127.0.0.1:7110/health"
+    },
+    {
+      "label": "Web (planned, P1)",
+      "url": "http://127.0.0.1:7111"
+    }
+  ]
+}

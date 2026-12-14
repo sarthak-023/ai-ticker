@@ -1,0 +1,10 @@
+backend/.venv/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+web/node_modules/
+web/.next/
+.vercel/
+plan/tasks.db-journal
