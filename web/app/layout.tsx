@@ -37,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div>
               <p className="logo">ai<span>·</span>ticker</p>
               <p><T k="foot.about" /></p>
+              <p><a href="/developers">API &amp; widget</a> · <a href="/weekly/latest">Weekly newsletter</a> · <a href="/account">Sync devices</a> · <a href="/status">Data status</a></p>
             </div>
             <div>
               <h3><T k="foot.sources" /></h3>

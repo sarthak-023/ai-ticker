@@ -26,3 +26,33 @@ serves this arc on `127.0.0.1:7108` under PM2 (`phasedoc-ai-ticker`). The port i
   - P1.2.2, P1.2.3 and P5.2.2 need the Neon DATABASE_URL.
   - P6.1.7 needs the user's design review.
   - P7.2.x need a Vercel deploy (to be confirmed with the user) and 7 days of data.
+
+## 2026-12-14 — P8 + P9 built (items 1–15 of the follow-up list)
+
+All 30 new leaves were ticked by `plan.py tick` after their checks passed.
+
+**What was built**
+- Try-it panel; collections and a plain-language finder.
+- Company pages; hype labels; spam/copy filter (21 copy-farm repos hidden in dev); source status and review pages.
+- Six languages with RTL Arabic; translated one-liners cached, written by Haiku when a key is set.
+- New sources:
+  - Civitai, filtered to PG/PG-13 only: 10 of the week's top items pass;
+  - ModelScope: 50 models;
+  - Product Hunt, Replicate and YouTube: built, waiting for keys.
+- Share previews, sitemap and metadata.
+- Alerts: personal RSS, browser notifications, and Telegram/email when configured.
+- Weekly newsletter with double opt-in; trends page with a ranking race.
+- Price-change events and a cost calculator.
+- Video script export; embed widget; keyed public API with rate limits.
+- Sync code and votes.
+
+**Checks:** 92 backend tests and 18 browser checks pass, including all pages at 390 px.
+
+**Honest notes**
+- The finder fixture (10/10) was written alongside its rules.
+- Translation, script polish, Reddit, Product Hunt, Replicate, YouTube, Telegram and email all need keys that are not set yet.
+- Trend lines need a second day of history.
+- Still open from v1:
+  - Neon: P1.2.2, P1.2.3, P5.2.2;
+  - design sign-off: P6.1.7;
+  - Vercel deploy and the 7-day metrics: P7.2.x.

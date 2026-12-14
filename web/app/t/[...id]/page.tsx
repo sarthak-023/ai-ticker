@@ -7,6 +7,7 @@ import WatchStar from "@/components/WatchStar";
 import { HypeBadge } from "@/components/Badges";
 import CopyCode from "@/components/CopyCode";
 import Oneliner from "@/components/Oneliner";
+import Votes from "@/components/Votes";
 import { api, tickerHref, type CompareData, type TickerDetail, type TryIt } from "@/lib/api";
 import { ago, compact, fmt, METRIC_LABEL, SECTOR_LABEL, SOURCE_LABEL, symbol, utc } from "@/lib/format";
 
@@ -46,7 +47,7 @@ async function Detail({ params }: { params: PageProps<"/t/[...id]">["params"] })
         <div>
           <p className="muted small"><Link href="/">Market</Link> / <Link href={`/?sector=${t.sector}`}>{SECTOR_LABEL[t.sector] ?? t.sector}</Link></p>
           <h1>{t.name.includes(": ") ? t.name.split(": ").slice(1).join(": ") : t.name} <WatchStar id={t.id} /></h1>
-          <p className="badges"><HypeBadge hype={t.hype} why={t.hype_why} />{t.hype_why ? <span className="muted small">{t.hype_why}</span> : null}</p>
+          <p className="badges"><HypeBadge hype={t.hype} why={t.hype_why} />{t.hype_why ? <span className="muted small">{t.hype_why}</span> : null}<Votes id={t.id} /></p>
           <p className="muted"><span className="src">{symbol(t.name)}</span> · <SectorChip sector={t.sector} /> · {t.kind}{t.is_open === true ? " · open" : t.is_open === false ? " · closed" : ""}{t.licence ? ` · ${t.licence}` : ""}</p>
           <p className="lede" data-testid="oneliner">{t.oneliner ? <Oneliner id={t.id} text={t.oneliner} /> : "No description yet."}</p>
           <div className="links">

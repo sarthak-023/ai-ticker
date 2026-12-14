@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { PUBLIC_API } from "@/lib/api";
 
 const KEY = "ai-ticker:watch";
 
@@ -11,10 +12,14 @@ export function readWatch(): string[] {
   }
 }
 
-function writeWatch(ids: string[]) {
+export function writeWatch(ids: string[], push = true) {
   try {
     localStorage.setItem(KEY, JSON.stringify(ids));
     window.dispatchEvent(new Event("watch-change"));
+    const dev = localStorage.getItem("ai-ticker:device");
+    if (push && dev) {          // keep the synced copy current (only when this browser has a sync code)
+      fetch(`${PUBLIC_API}/devices/${dev}/watch`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ watch: ids }) }).catch(() => {});
+    }
   } catch {
     /* private mode: the star just won't persist */
   }

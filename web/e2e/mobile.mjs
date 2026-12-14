@@ -1,7 +1,8 @@
 import { ab, check, done, js, open, pageErrors } from "./lib.mjs";
 
 ab("set", "viewport", "390", "844");
-const pages = ["/", "/t/or:anthropic/claude-opus-5.5", "/compare", "/search?q=qwen", "/watchlist", "/digest/today"];
+const pages = ["/", "/t/or:anthropic/claude-opus-5.5", "/compare", "/search?q=qwen", "/watchlist", "/digest/today", "/discover", "/labs", "/labs/openai",
+  "/trends", "/alerts", "/account", "/developers", "/weekly/latest", "/status", "/digest/today/script"];
 for (const p of pages) {
   open(p, 3500);
   const w = js("document.documentElement.scrollWidth");

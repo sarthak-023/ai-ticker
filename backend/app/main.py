@@ -34,7 +34,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="ai-ticker", version="0.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","), allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","), allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type"])
 
 
 def db():
@@ -141,6 +141,13 @@ def ticker_tryit(tid: str, con=Depends(db)):
         """SELECT DISTINCT ON (metric) metric, value FROM signals WHERE ticker_id=%s AND metric IN ('price_in','price_out')
            ORDER BY metric, ts DESC""", (tid,))}
     return tryit.facts(t, prices)
+
+
+@app.get("/tickers/{tid:path}/votes")
+def ticker_votes(tid: str, token: str = "", con=Depends(db)):
+    r = con.execute("""SELECT count(*) FILTER (WHERE value=1) AS up, count(*) FILTER (WHERE value=-1) AS down,
+                         coalesce(max(value) FILTER (WHERE token=%s), 0) AS mine FROM votes WHERE ticker_id=%s""", (token, tid)).fetchone()
+    return {"up": r["up"], "down": r["down"], "mine": r["mine"]}
 
 
 @app.get("/tickers/{tid:path}/oneliner")
@@ -457,3 +464,89 @@ def prices(limit: int = Query(30, le=100), con=Depends(db)):
              JOIN LATERAL (SELECT value FROM signals WHERE ticker_id=t.id AND metric='price_out' ORDER BY ts DESC LIMIT 1) po ON true
              WHERE pi.value > 0 ORDER BY pi.value LIMIT 200""").fetchall()
     return {"changes": changes, "current": current}
+
+
+# ---------- creators: script export, public API (P9.8) ----------
+@app.get("/digest/{day}/script")
+def digest_script(day: str, con=Depends(db)):
+    from app import script
+    d = digest(day, con)
+    return script.make({"date": str(d["date"]), "items": d["items"]})
+
+
+def api_key(x_api_key: str = Header(default=""), con=Depends(db)):
+    from app import keys
+    row = con.execute("SELECT per_minute FROM api_keys WHERE key=%s", (x_api_key,)).fetchone() if x_api_key else None
+    if not row:
+        raise HTTPException(401, "missing or unknown X-API-Key")
+    if not keys.allow(x_api_key, row["per_minute"]):
+        raise HTTPException(429, f"rate limit of {row['per_minute']} requests per minute reached; retry in a minute")
+    return con
+
+
+@app.get("/v1/tape")
+def v1_tape(limit: int = Query(50, le=200), since: str | None = None, con=Depends(api_key)):
+    return tape(since=since, limit=limit, type=None, sector=None, con=con)
+
+
+@app.get("/v1/boards/{kind}")
+def v1_board(kind: str, sector: str | None = None, limit: int = Query(20, le=100), con=Depends(api_key)):
+    return board(kind, sector, limit, con)
+
+
+@app.get("/v1/tickers/{tid:path}")
+def v1_ticker(tid: str, con=Depends(api_key)):
+    return ticker(tid, 7, con)
+
+
+@app.get("/v1/compare")
+def v1_compare(ids: str, con=Depends(api_key)):
+    return compare(ids, con)
+
+
+# ---------- sync code + votes (P9.9) ----------
+from typing import Literal  # noqa: E402
+
+from psycopg.types.json import Jsonb  # noqa: E402
+
+
+class WatchIn(BaseModel):
+    watch: list[str]
+
+
+class VoteIn(BaseModel):
+    token: str
+    ticker_id: str
+    value: Literal[-1, 1]
+
+
+@app.get("/devices/{token}/sync")
+def device_sync(token: str, con=Depends(db)):
+    """The sync code is the device token: entering it in another browser restores the watchlist and alerts."""
+    _device(con, token)
+    d = con.execute("SELECT watch FROM devices WHERE token=%s", (token,)).fetchone()
+    n = con.execute("SELECT count(*) AS n FROM alert_rules WHERE token=%s", (token,)).fetchone()["n"]
+    return {"watch": d["watch"], "alerts": n}
+
+
+@app.put("/devices/{token}/watch")
+def device_watch(token: str, w: WatchIn, con=Depends(db)):
+    _device(con, token)
+    if len(w.watch) > 500:
+        raise HTTPException(400, "watchlist is limited to 500 items")
+    watch = list(dict.fromkeys(w.watch))
+    con.execute("UPDATE devices SET watch=%s WHERE token=%s", (Jsonb(watch), token))
+    con.commit()
+    return {"watch": watch}
+
+
+@app.post("/votes")
+def vote(v: VoteIn, con=Depends(db)):
+    _device(con, v.token)
+    con.execute("""INSERT INTO votes (token, ticker_id, value) VALUES (%s,%s,%s)
+                   ON CONFLICT (token, ticker_id) DO UPDATE SET value=excluded.value, ts=now()""", (v.token, v.ticker_id, v.value))
+    con.commit()
+    return {"ok": True}
+
+
+

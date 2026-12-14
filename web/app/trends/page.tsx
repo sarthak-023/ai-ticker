@@ -42,8 +42,21 @@ async function Body() {
     <div className="main2">
       <section className="panel" data-testid="fields-chart">
         <header className="panel-h"><h2>Momentum by field</h2><span className="src">since {utc(d.history_since).slice(0, 10)}</span></header>
-        {days.length < 2 ? <p className="hint">Only {days.length} day of history so far: each field is shown as a point. Lines appear from the second day.</p> : null}
-        <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label="Average momentum per field over time">
+        {days.length < 2 ? (
+          <>
+            <p className="hint">Only one day of history so far, so here is today&rsquo;s average momentum per field. Lines over time appear from the second day.</p>
+            <ul className="fieldbars">
+              {ranked.map(([sec, series]) => {
+                const v = series[latest!] ?? 0;
+                const span = Math.max(...ranked.map(([, s2]) => Math.abs(s2[latest!] ?? 0)), 0.01);
+                return <li key={sec} data-series={sec}><span>{SECTOR_LABEL[sec] ?? sec}</span>
+                  <span className="fb"><i style={{ width: `${Math.max(2, (Math.abs(v) / span) * 100)}%`, background: COLORS[sec] ?? "#94a3b8" }} /></span>
+                  <b className={`num ${v > 0 ? "up" : v < 0 ? "down" : "flat"}`}>{v > 0 ? "+" : ""}{v.toFixed(2)}</b></li>;
+              })}
+            </ul>
+          </>
+        ) : null}
+        {days.length >= 2 ? <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label="Average momentum per field over time">
           <line x1={P} x2={W - P} y1={y(0)} y2={y(0)} stroke="#e2e8f0" strokeDasharray="4 4" />
           {ranked.map(([sec, series]) => {
             const pts = days.map((dd, i) => series[dd] != null ? [x(i), y(series[dd])] : null).filter(Boolean) as number[][];
@@ -54,10 +67,10 @@ async function Body() {
               </g>
             );
           })}
-        </svg>
-        <ul className="chart-legend">
+        </svg> : null}
+        {days.length >= 2 ? <ul className="chart-legend">
           {ranked.map(([sec, series]) => <li key={sec}><i style={{ background: COLORS[sec] ?? "#94a3b8" }} />{SECTOR_LABEL[sec] ?? sec}<b className="num">{(series[latest!] ?? 0).toFixed(2)}</b></li>)}
-        </ul>
+        </ul> : null}
       </section>
       <section className="panel">
         <header className="panel-h"><h2>Race for the top 10</h2><span className="src">{d.race.length} moments</span></header>

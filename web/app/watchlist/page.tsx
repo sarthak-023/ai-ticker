@@ -21,7 +21,7 @@ export default function Watchlist() {
   return (
     <>
       <h1>{t("watch.title")}</h1>
-      <p className="lede">{t("watch.lede")}</p>
+      <p className="lede">{t("watch.lede")} <a href="/account">Use it on another device →</a></p>
       {rows === null ? <p className="muted">Loading…</p> : (
         <BoardTable title="Your tickers" tickers={rows} asOf={null} empty="Nothing starred yet. Tap ☆ next to any ticker." />
       )}
