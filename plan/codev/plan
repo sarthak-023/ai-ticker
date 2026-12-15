@@ -1,0 +1,10 @@
+#!/bin/sh
+# Co-development arc of ai-ticker: the shared plan/plan.py in ledger mode.
+# State = TASKS.md (seed) + ledger.jsonl (every change, one JSON line, merges line by line in git).
+# tasks.db is a cache rebuilt on every command, so it is not committed. Run from anywhere: ./plan/codev/plan tree
+D=$(cd "$(dirname "$0")" && pwd)
+export PHASEDOC_DB="$D/tasks.db" PHASEDOC_SOURCE="$D/TASKS.md" PHASEDOC_MIRROR="$D/BUILDPLAN.md" \
+  PHASEDOC_EXPLAINERS="$D/explainers.json" PHASEDOC_LEDGER="$D/ledger.jsonl" PHASEDOC_ID_PREFIX=T \
+  PHASEDOC_TITLE="ai-ticker co-development" \
+  PHASEDOC_ACTOR="${PHASEDOC_ACTOR:-$(git -C "$D" config user.name)}"
+exec python3 -I "$D/../plan.py" "$@"
