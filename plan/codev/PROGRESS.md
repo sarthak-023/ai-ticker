@@ -38,9 +38,12 @@ voting and the review list working through the new headers; migration 006 tested
 Open for Sarthak (admin or Vercel): T1.6.3 env vars, T1.8.1–T1.8.3 GitHub security settings, T2.2.4 About link.
 T1.7.1 ticks once the live site serves the headers.
 
-## 2026-12-15 — workflows hardened; PR #2 retargeted to main (Talha)
+## 2026-12-15 — workflows hardened; hardening re-opened onto main as PR #3 (Talha)
 
 T1.8.4 ticked: both workflows get a read-only token (`permissions: contents: read`) and pin their actions to commit
 SHAs (same major versions; Dependabot proposes upgrades). T1.7.2 stays open: the Next.js 15 Dec security release is not
 on npm yet (newest 16.5.1). Everything left in T1 needs admin or Vercel access (T1.6.3, T1.8.1–3) or a deploy (T1.7.1).
-PR #2 now targets `main` directly and carries PR #1's commits.
+Sarthak merged PR #1 into `main`, then PR #2 into its stacked base `talha/codev-phasedoc`, so the hardening never
+reached `main`. PR #3 (`talha/hardening` → `main`) brings it there. Vercel's Git deployments fail on every commit,
+including ones from before this arc (e.g. `13dac28`), so a merge does not deploy by itself: Sarthak deploys and runs
+migration 006 on Neon.
