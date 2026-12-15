@@ -8,7 +8,7 @@ import os
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -33,8 +33,19 @@ async def lifespan(app):
         pool.close()
 
 
-app = FastAPI(title="ai-ticker", version="0.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","), allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Content-Type"])
+# The interactive API docs are off in production (audit 10); Vercel sets VERCEL_ENV.
+_docs = os.environ.get("VERCEL_ENV") != "production"
+app = FastAPI(title="ai-ticker", version="0.1.0", lifespan=lifespan, docs_url="/docs" if _docs else None,
+              redoc_url="/redoc" if _docs else None, openapi_url="/openapi.json" if _docs else None)
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","), allow_methods=["GET", "POST", "PUT", "DELETE"],
+                   allow_headers=["Content-Type", "X-Device-Token", "X-API-Key"])
+
+
+def require_secret(authorization: str = Header(default="")):
+    """Maintainer-only routes: `Authorization: Bearer $INGEST_SECRET`."""
+    secret = os.environ.get("INGEST_SECRET", "")
+    if not secret or not hmac.compare_digest(authorization.removeprefix("Bearer ").strip().encode(), secret.encode()):
+        raise HTTPException(401, "bad or missing secret")
 
 
 def db():
@@ -144,10 +155,20 @@ def ticker_tryit(tid: str, con=Depends(db)):
 
 
 @app.get("/tickers/{tid:path}/votes")
-def ticker_votes(tid: str, token: str = "", con=Depends(db)):
-    r = con.execute("""SELECT count(*) FILTER (WHERE value=1) AS up, count(*) FILTER (WHERE value=-1) AS down,
-                         coalesce(max(value) FILTER (WHERE token=%s), 0) AS mine FROM votes WHERE ticker_id=%s""", (token, tid)).fetchone()
-    return {"up": r["up"], "down": r["down"], "mine": r["mine"]}
+def ticker_votes(tid: str, x_device_token: str = Header(default=""), con=Depends(db)):
+    """Counts only votes from devices at least VOTE_MIN_AGE_HOURS old (default 24), so a script that makes fresh
+    devices cannot stuff the count (audit 4). Your own vote (`mine`) shows at once."""
+    hours = float(os.environ.get("VOTE_MIN_AGE_HOURS", "24"))
+    r = con.execute("""SELECT count(*) FILTER (WHERE v.value=1 AND d.created_at <= now() - make_interval(secs => %s)) AS up,
+                              count(*) FILTER (WHERE v.value=-1 AND d.created_at <= now() - make_interval(secs => %s)) AS down,
+                              coalesce(max(v.value) FILTER (WHERE v.token=%s), 0) AS mine,
+                              coalesce(bool_or(v.token=%s AND d.created_at > now() - make_interval(secs => %s)), false) AS pending
+                       FROM votes v JOIN devices d ON d.token = v.token WHERE v.ticker_id=%s""",
+                    (hours * 3600, hours * 3600, x_device_token, x_device_token, hours * 3600, tid)).fetchone()
+    out = {"up": r["up"], "down": r["down"], "mine": r["mine"]}
+    if r["pending"]:
+        out["mine_pending"] = True          # your vote is saved but not in the public count yet (new device)
+    return out
 
 
 @app.get("/tickers/{tid:path}/oneliner")
@@ -263,13 +284,17 @@ def ingest_run(background: BackgroundTasks, authorization: str = Header(default=
 
 
 HEARTBEAT = 20.0
+# Every stream ends by this many seconds (the browser's EventSource reconnects by itself, resuming from its last
+# event). Keeps one open tab from holding a serverless function and the database busy for minutes (audit 5).
+STREAM_MAX = 55.0
 
 
 @app.get("/stream")
-async def stream(timeout: float = Query(0, ge=0, description="seconds before the server ends the stream; 0 = never"),
-                 poll: float = Query(3.0, ge=0.2, le=30), conn=Depends(stream_db)):
+async def stream(timeout: float = Query(0, ge=0, description=f"seconds before the server ends the stream; 0 or more than {STREAM_MAX:.0f} = {STREAM_MAX:.0f}"),
+                 poll: float = Query(3.0, ge=2, le=30), conn=Depends(stream_db)):
     """Server-sent events: every newly stored tape event, as it is stored. Heartbeat comment every 20 s.
     Async: an idle stream holds no worker thread; only the short database read runs in the threadpool."""
+    timeout = min(timeout or STREAM_MAX, STREAM_MAX)
     def read_cursor():
         with conn() as con:
             return con.execute("SELECT coalesce(max(inserted_at), now()) AS t FROM events").fetchone()["t"]
@@ -286,7 +311,7 @@ async def stream(timeout: float = Query(0, ge=0, description="seconds before the
         start = last_beat = time.monotonic()
         cursor = await run_in_threadpool(read_cursor)
         yield "retry: 5000\n\n"
-        while not timeout or time.monotonic() - start < timeout:
+        while time.monotonic() - start < timeout:
             for r in await run_in_threadpool(read_new, cursor):
                 cursor = r["inserted_at"]
                 yield f"id: {r['id']}\nevent: tape\ndata: {json.dumps(jsonable_encoder(r))}\n\n"
@@ -347,7 +372,7 @@ def sources_health(con=Depends(db)):
            FROM source_runs r GROUP BY source ORDER BY source""").fetchall()}
 
 
-@app.get("/review/aliases")
+@app.get("/review/aliases", dependencies=[Depends(require_secret)])
 def review_aliases(con=Depends(db)):
     from app import aliases
     return {"unmatched": aliases.unmatched(con)}
@@ -372,13 +397,29 @@ class ContactIn(BaseModel):
 
 
 def _device(con, token):
-    if not con.execute("SELECT 1 FROM devices WHERE token=%s", (token,)).fetchone():
+    if not token or not con.execute("SELECT 1 FROM devices WHERE token=%s", (token,)).fetchone():
         raise HTTPException(404, "unknown device token")
 
 
+def device_header(x_device_token: str = Header(default="")):
+    """The device token travels in the X-Device-Token header, never in a URL (URLs land in logs and history; audit 7)."""
+    if not x_device_token:
+        raise HTTPException(401, "send the device token in the X-Device-Token header")
+    return x_device_token
+
+
+def client_ip(request: Request):
+    """Vercel puts the caller's address in x-real-ip; locally the socket address is used."""
+    return (request.headers.get("x-real-ip") or request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            or (request.client.host if request.client else "unknown"))
+
+
 @app.post("/devices")
-def create_device(con=Depends(db)):
+def create_device(request: Request, con=Depends(db)):
     from app import alerts
+    if not alerts.allow_new_device(con, client_ip(request)):
+        con.commit()
+        raise HTTPException(429, "too many new devices from this address; try again in an hour")
     return {"token": alerts.new_device(con)}
 
 
@@ -393,18 +434,18 @@ def create_alert(rule: RuleIn, con=Depends(db)):
 
 
 @app.get("/alerts")
-def list_alerts(token: str, con=Depends(db)):
+def list_alerts(token: str = Depends(device_header), con=Depends(db)):
     _device(con, token)
     rules = con.execute("""SELECT r.*, t.name AS ticker_name FROM alert_rules r LEFT JOIN tickers t ON t.id=r.ticker_id
                            WHERE r.token=%s ORDER BY r.id""", (token,)).fetchall()
     hits = con.execute("""SELECT h.* FROM alert_hits h JOIN alert_rules r ON r.id=h.rule_id WHERE r.token=%s
                           ORDER BY h.ts DESC LIMIT 50""", (token,)).fetchall()
-    dev = con.execute("SELECT email, telegram_chat FROM devices WHERE token=%s", (token,)).fetchone()
-    return {"rules": rules, "hits": hits, "contact": dev}
+    dev = con.execute("SELECT email, email_pending, telegram_chat, feed_token FROM devices WHERE token=%s", (token,)).fetchone()
+    return {"rules": rules, "hits": hits, "feed_token": dev.pop("feed_token"), "contact": dev}
 
 
 @app.delete("/alerts/{rule_id}")
-def delete_alert(rule_id: int, token: str, con=Depends(db)):
+def delete_alert(rule_id: int, token: str = Depends(device_header), con=Depends(db)):
     con.execute("DELETE FROM alert_rules WHERE id=%s AND token=%s", (rule_id, token))
     con.commit()
     return {"deleted": rule_id}
@@ -412,18 +453,66 @@ def delete_alert(rule_id: int, token: str, con=Depends(db)):
 
 @app.post("/devices/contact")
 def set_contact(c: ContactIn, con=Depends(db)):
+    """A new alert email waits as pending until its owner clicks the link we send (audit 2): nobody can point alerts
+    at a stranger's inbox. Removing the email (empty) takes effect at once."""
+    import secrets as _secrets
+    from app import delivery, weekly
     _device(con, c.token)
-    con.execute("UPDATE devices SET email=%s, telegram_chat=%s WHERE token=%s", (c.email or None, c.telegram_chat or None, c.token))
+    con.execute("UPDATE devices SET telegram_chat=%s WHERE token=%s", (c.telegram_chat or None, c.token))
+    email = (c.email or "").strip().lower()
+    if not email:
+        con.execute("UPDATE devices SET email=NULL, email_pending=NULL, email_token=NULL WHERE token=%s", (c.token,))
+        con.commit()
+        return {"ok": True, "email": "removed"}
+    if not weekly.EMAIL.match(email):
+        raise HTTPException(400, "That does not look like an email address.")
+    cur = con.execute("SELECT email, email_token FROM devices WHERE token=%s", (c.token,)).fetchone()
+    if cur["email"] == email:
+        con.commit()
+        return {"ok": True, "email": "confirmed"}
+    etok = _secrets.token_urlsafe(24)
+    con.execute("UPDATE devices SET email_pending=%s, email_token=%s WHERE token=%s", (email, etok, c.token))
+    status = "pending"
+    if delivery.mail_on() and delivery.may_send_confirm(con, email, "alerts"):
+        con.commit()
+        api = delivery.api_base()
+        delivery.email_send(email, "Confirm alert emails from ai-ticker",
+                            f"Confirm that alerts may be emailed to this address: {api}/devices/contact/confirm?token={etok}\n\n"
+                            "If you did not ask for this, ignore this email: nothing will be sent.")
+        status = "confirm-sent"
     con.commit()
-    return {"ok": True}
+    return {"ok": True, "email": status}
 
 
-@app.get("/alerts/feed/{token}.xml")
-def alerts_feed(token: str, con=Depends(db)):
+@app.get("/devices/contact/confirm")
+def confirm_contact(token: str, con=Depends(db)):
+    cur = con.execute("""UPDATE devices SET email=email_pending, email_pending=NULL
+                         WHERE email_token=%s AND email_pending IS NOT NULL""", (token,))
+    con.commit()
+    if cur.rowcount != 1:
+        raise HTTPException(404, "unknown or used link")
+    return {"confirmed": True}
+
+
+@app.get("/alerts/email/stop")
+def stop_alert_email(token: str, con=Depends(db)):
+    """The link at the bottom of every alert email."""
+    cur = con.execute("UPDATE devices SET email=NULL, email_pending=NULL, email_token=NULL WHERE email_token=%s", (token,))
+    con.commit()
+    if cur.rowcount != 1:
+        raise HTTPException(404, "unknown or used link")
+    return {"stopped": True}
+
+
+@app.get("/alerts/feed/{feed_token}.xml")
+def alerts_feed(feed_token: str, con=Depends(db)):
+    """The personal RSS feed has its own code (feed_token), so the device token never sits in a URL (audit 7)."""
     from fastapi.responses import Response
     from app import delivery
-    _device(con, token)
-    return Response(delivery.rss(con, token, os.environ.get("SITE_URL", "http://127.0.0.1:7111")), media_type="application/rss+xml")
+    row = con.execute("SELECT token FROM devices WHERE feed_token=%s", (feed_token,)).fetchone()
+    if not row:
+        raise HTTPException(404, "unknown feed")
+    return Response(delivery.rss(con, row["token"], os.environ.get("SITE_URL", "http://127.0.0.1:7111")), media_type="application/rss+xml")
 
 
 # ---------- weekly newsletter (P9.5) ----------
@@ -461,6 +550,14 @@ def subscribe(s: SubIn, con=Depends(db)):
         return weekly.subscribe(con, s.email)
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+@app.get("/unsubscribe")
+def unsubscribe(token: str, con=Depends(db)):
+    from app import weekly
+    if not weekly.unsubscribe(con, token):
+        raise HTTPException(404, "unknown link, or already unsubscribed")
+    return {"unsubscribed": True}
 
 
 @app.get("/subscribe/confirm")
@@ -501,7 +598,7 @@ def api_key(x_api_key: str = Header(default=""), con=Depends(db)):
     row = con.execute("SELECT per_minute FROM api_keys WHERE key=%s", (x_api_key,)).fetchone() if x_api_key else None
     if not row:
         raise HTTPException(401, "missing or unknown X-API-Key")
-    if not keys.allow(x_api_key, row["per_minute"]):
+    if not keys.allow(con, x_api_key, row["per_minute"]):
         raise HTTPException(429, f"rate limit of {row['per_minute']} requests per minute reached; retry in a minute")
     return con
 
@@ -542,8 +639,8 @@ class VoteIn(BaseModel):
     value: Literal[-1, 1]
 
 
-@app.get("/devices/{token}/sync")
-def device_sync(token: str, con=Depends(db)):
+@app.get("/devices/sync")
+def device_sync(token: str = Depends(device_header), con=Depends(db)):
     """The sync code is the device token: entering it in another browser restores the watchlist and alerts."""
     _device(con, token)
     d = con.execute("SELECT watch FROM devices WHERE token=%s", (token,)).fetchone()
@@ -551,8 +648,8 @@ def device_sync(token: str, con=Depends(db)):
     return {"watch": d["watch"], "alerts": n}
 
 
-@app.put("/devices/{token}/watch")
-def device_watch(token: str, w: WatchIn, con=Depends(db)):
+@app.put("/devices/watch")
+def device_watch(w: WatchIn, token: str = Depends(device_header), con=Depends(db)):
     _device(con, token)
     if len(w.watch) > 500:
         raise HTTPException(400, "watchlist is limited to 500 items")

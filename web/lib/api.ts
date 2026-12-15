@@ -21,9 +21,9 @@ export type CompareRow = { benchmark: string; unit: string; independent: boolean
 export type CompareData = { models: (Ticker & { kind: string })[]; groups: { category: string; rows: CompareRow[] }[]; credits: string[] };
 export type Digest = { date: string; items: { title: string; ticker_id: string | null; sector: string | null; detail: string; url: string }[]; text: string };
 
-export async function api<T>(path: string): Promise<T | null> {
+export async function api<T>(path: string, headers: Record<string, string> = {}): Promise<T | null> {
   try {
-    const r = await fetch(SERVER_API + path, { cache: "no-store" });
+    const r = await fetch(SERVER_API + path, { cache: "no-store", headers });
     if (!r.ok) return null;
     return (await r.json()) as T;
   } catch {

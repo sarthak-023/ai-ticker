@@ -37,3 +37,29 @@ def test_all_skip_without_keys(monkeypatch, con):
     for raw in (keyed.fetch_producthunt(boom), keyed.fetch_replicate(boom), keyed.fetch_youtube(boom, NOW)):
         assert "skipped" in raw
     assert keyed.ingest_youtube(con, keyed.fetch_youtube(boom, NOW), NOW)["items"] == 0
+
+
+def test_youtube_key_not_in_url_or_errors(con, monkeypatch):
+    """T1.3.1: the key travels in a header, and a failing call stores no key or query string in the public error."""
+    from app import ingest
+    secret = "AIzaSECRET-do-not-show"
+    monkeypatch.setenv("YOUTUBE_API_KEY", secret)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    seen = []
+
+    def handler(req):
+        seen.append(req)
+        return httpx.Response(403, json={"error": "quota"})
+    ingest.run(con, only=["youtube"], client=httpx.Client(transport=httpx.MockTransport(handler)))
+    yt = [r for r in seen if r.url.host == "www.googleapis.com"]
+    assert yt and secret not in str(yt[0].url) and yt[0].headers["X-goog-api-key"] == secret
+    err = con.execute("SELECT error FROM source_runs WHERE source='youtube'").fetchone()["error"]
+    assert err == "HTTPStatusError 403 from www.googleapis.com", err
+    assert secret not in str(con.execute("SELECT * FROM source_runs").fetchall())
+
+
+def test_safe_error_hides_query_strings_and_secrets():
+    from app.errors import safe_error
+    e = ValueError("failed https://api.example.com/x?key=abc123&q=1 token=zzz")
+    out = safe_error(e)
+    assert "abc123" not in out and "zzz" not in out and out.startswith("ValueError:")

@@ -18,7 +18,7 @@ export default function Account() {
   };
   const restore = async () => {
     setMsg("");
-    const r = await fetch(`${PUBLIC_API}/devices/${input.trim()}/sync`);
+    const r = await fetch(`${PUBLIC_API}/devices/sync`, { headers: { "X-Device-Token": input.trim() } });
     if (!r.ok) { setMsg("That code was not found. Check it and try again."); return; }
     const d = await r.json();
     setDeviceToken(input.trim()); setCode(input.trim());

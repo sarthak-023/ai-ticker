@@ -39,3 +39,44 @@ def test_validation(con):
             raise AssertionError("should fail")
         except ValueError:
             con.rollback()
+
+
+def test_rule_cap(con):
+    """T1.2.2: at most 50 alert rules per device."""
+    from api_util import client_for
+    seed(con)
+    tok = alerts.new_device(con)
+    for _ in range(alerts.MAX_RULES):
+        alerts.add_rule(con, tok, "listing_in_sector", sector="video")
+    con.commit()
+    r = client_for(con).post("/alerts", json={"token": tok, "kind": "listing_in_sector", "sector": "llm"})
+    assert r.status_code == 400 and "at most 50" in r.json()["detail"]
+
+
+def test_contact_email_needs_confirm(con, monkeypatch):
+    """T1.4.1: an alert email is used only after its owner clicks the link; the link goes to that address only."""
+    from api_util import client_for
+    from app import delivery
+    for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"):
+        monkeypatch.setenv(k, "x")
+    outbox = []
+    monkeypatch.setattr(delivery, "email_send", lambda to, subject, body: outbox.append((to, subject, body)))
+    seed(con)
+    tok = alerts.new_device(con)
+    rid = alerts.add_rule(con, tok, "listing_in_sector", sector="video")
+    con.execute("INSERT INTO alert_hits (rule_id, key, title, url) VALUES (%s, 'k1', 'New listing: V', '')", (rid,))
+    con.commit()
+    c = client_for(con)
+    assert c.post("/devices/contact", json={"token": tok, "email": "Victim@Example.com"}).json()["email"] == "confirm-sent"
+    assert [o[0] for o in outbox] == ["victim@example.com"] and "Confirm" in outbox[0][1]
+    mails = []
+    delivery.deliver(con, mail=lambda *a: mails.append(a))
+    assert mails == []                                                          # not confirmed: nothing sent
+    link_token = outbox[0][2].split("token=")[1].split()[0]
+    assert c.get(f"/devices/contact/confirm?token={link_token}").json() == {"confirmed": True}
+    assert c.get(f"/devices/contact/confirm?token={link_token}").status_code == 404          # one use
+    delivery.deliver(con, mail=lambda *a: mails.append(a))
+    assert len(mails) == 1 and mails[0][0] == "victim@example.com" and "/alerts/email/stop?token=" in mails[0][2]
+    stop = mails[0][2].split("/alerts/email/stop?token=")[1].split()[0]
+    assert c.get(f"/alerts/email/stop?token={stop}").json() == {"stopped": True}
+    assert con.execute("SELECT email FROM devices WHERE token=%s", (tok,)).fetchone()["email"] is None

@@ -1,13 +1,10 @@
-"""Public API keys and a per-key, per-minute rate limit (in memory: fine for one process; use Redis when scaled out).
+"""Public API keys and a per-key, per-minute rate limit, counted in Postgres so every server process shares it
+(Vercel runs many; an in-memory count let each one allow the full limit: audit 6).
 
   python -m app.keys create "<owner>" [per_minute]
 """
 import secrets
 import sys
-import time
-from collections import defaultdict, deque
-
-_hits = defaultdict(deque)
 
 
 def create(con, owner, per_minute=60):
@@ -17,15 +14,14 @@ def create(con, owner, per_minute=60):
     return key
 
 
-def allow(key, per_minute, now=None):
-    now = now or time.monotonic()
-    q = _hits[key]
-    while q and now - q[0] > 60:
-        q.popleft()
-    if len(q) >= per_minute:
-        return False
-    q.append(now)
-    return True
+def allow(con, key, per_minute):
+    """Fixed one-minute windows: the n-th request of this key in this minute is allowed while n <= per_minute."""
+    n = con.execute("""INSERT INTO api_hits (key, minute, n) VALUES (%s, date_trunc('minute', now()), 1)
+                       ON CONFLICT (key, minute) DO UPDATE SET n = api_hits.n + 1 RETURNING n""", (key,)).fetchone()["n"]
+    if n == 1:                                       # first hit of a new minute: drop old windows
+        con.execute("DELETE FROM api_hits WHERE minute < now() - interval '1 hour'")
+    con.commit()
+    return n <= per_minute
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["create"]:

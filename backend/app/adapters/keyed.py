@@ -67,9 +67,11 @@ def ingest_replicate(con, raw, now):
 def fetch_youtube(client, now):
     if (s := skip("YOUTUBE_API_KEY")):
         return s
-    return client.get("https://www.googleapis.com/youtube/v3/search", timeout=30, params={
+    # The key goes in a header, never in the URL: error messages (and logs) carry the URL.
+    return client.get("https://www.googleapis.com/youtube/v3/search", timeout=30,
+                      headers={"X-goog-api-key": os.environ["YOUTUBE_API_KEY"]}, params={
         "part": "snippet", "q": "AI model OR AI tool", "type": "video", "order": "viewCount", "maxResults": 25,
-        "publishedAfter": (now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ"), "key": os.environ["YOUTUBE_API_KEY"]}).raise_for_status().json()
+        "publishedAfter": (now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")}).raise_for_status().json()
 
 
 def ingest_youtube(con, raw, now):

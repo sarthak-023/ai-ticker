@@ -32,12 +32,13 @@ def test_new_event_reaches_client_within_15s(con, monkeypatch):
     monkeypatch.setattr(main, "HEARTBEAT", 1.0)
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(main.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
-    threading.Thread(target=server.run, daemon=True).start()
+    th = threading.Thread(target=server.run, daemon=True)
+    th.start()
     while not server.started:
         time.sleep(0.05)
 
     def insert_later():
-        time.sleep(2)
+        time.sleep(3)                                     # after the first heartbeat (polls are 2 s apart)
         with factory() as c:
             # an OLD source timestamp: the stream must still deliver it, because it was just stored
             store.add_event(c, "late-paper", ticker_id="t0", type="paper", title="Paper: old but new to us",
@@ -45,7 +46,7 @@ def test_new_event_reaches_client_within_15s(con, monkeypatch):
     threading.Thread(target=insert_later, daemon=True).start()
 
     got, beats, t0 = None, 0, time.monotonic()
-    with httpx.stream("GET", f"http://127.0.0.1:{port}/stream?timeout=15&poll=0.5", timeout=20) as r:
+    with httpx.stream("GET", f"http://127.0.0.1:{port}/stream?timeout=15&poll=2", timeout=20) as r:
         assert r.headers["content-type"].startswith("text/event-stream")
         for line in r.iter_lines():
             if line.startswith(": heartbeat"):
@@ -54,6 +55,7 @@ def test_new_event_reaches_client_within_15s(con, monkeypatch):
                 got = json.loads(line[6:]); break
     elapsed = time.monotonic() - t0
     server.should_exit = True
+    th.join(timeout=15)                             # let in-flight stream reads finish before the next test drops the schema
     assert got and got["id"] == "late-paper" and got["ticker_name"] == "Model 0"
     assert elapsed < 15 and beats >= 1
 
@@ -73,7 +75,8 @@ def test_idle_streams_do_not_starve_other_requests(con, monkeypatch):
     main.app.dependency_overrides[main.stream_db] = lambda: factory
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(main.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
-    threading.Thread(target=server.run, daemon=True).start()
+    th = threading.Thread(target=server.run, daemon=True)
+    th.start()
     while not server.started:
         time.sleep(0.05)
     clients = [httpx.Client(timeout=30) for _ in range(60)]
@@ -86,4 +89,38 @@ def test_idle_streams_do_not_starve_other_requests(con, monkeypatch):
     for s in streams:
         s.__exit__(None, None, None)
     server.should_exit = True
+    th.join(timeout=15)                             # let in-flight stream reads finish before the next test drops the schema
     assert r.status_code == 200 and took < 2, took
+
+
+def test_stream_bounds(con, monkeypatch):
+    """T1.1.1: polling faster than every 2 s is refused, and every stream ends by STREAM_MAX, even with timeout=0."""
+    from fastapi.testclient import TestClient
+    dsn = url(test=True)
+
+    @contextmanager
+    def factory():
+        c = connect(dsn); c.autocommit = True
+        try:
+            yield c
+        finally:
+            c.close()
+    main.app.dependency_overrides[main.stream_db] = lambda: factory
+    assert TestClient(main.app).get("/stream?poll=0.5").status_code == 422
+    monkeypatch.setattr(main, "STREAM_MAX", 2.0)
+    port = free_port()
+    server = uvicorn.Server(uvicorn.Config(main.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
+    th = threading.Thread(target=server.run, daemon=True)
+    th.start()
+    while not server.started:
+        time.sleep(0.05)
+    took = {}
+    for q in ("timeout=0&poll=2", "timeout=600&poll=2"):
+        t0 = time.monotonic()
+        with httpx.stream("GET", f"http://127.0.0.1:{port}/stream?{q}", timeout=20) as r:
+            for _ in r.iter_lines():
+                pass
+        took[q] = time.monotonic() - t0
+    server.should_exit = True
+    th.join(timeout=15)                             # let in-flight stream reads finish before the next test drops the schema
+    assert all(t < 6 for t in took.values()), took        # ended by the cap (2 s + one poll), not after 600 s
