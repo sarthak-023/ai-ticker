@@ -411,3 +411,26 @@ body:has(.embed-root) { background: transparent; } body:has(.embed-root) main { 
   .hero2, .page-hero { padding: 20px 18px; border-radius: 18px; }
   h1 { font-size: 28px; }
 }
+.chart-wrap { margin-bottom: 22px; }
+.lc-status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.lc-body { position: relative; padding: 8px 10px 0; }
+.lc-svg { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
+.lc-grid { stroke: #eef0f6; } .lc-axis { font-size: 11px; fill: var(--dim); font-family: var(--mono); }
+.lc-line { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: draw 1.8s var(--ease) forwards; transition: d 0.6s var(--ease); }
+.lc-ping { animation: ping 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ping { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(2.2); opacity: 0; } }
+.lc-label { font-size: 12px; font-weight: 600; } .lc-val { font-family: var(--mono); fill: var(--text); font-weight: 700; }
+.lc-hover line { stroke: #94a3b8; stroke-dasharray: 3 3; }
+.lc-tip { position: absolute; top: 12px; transform: translateX(8px); background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 10px 12px; font-size: 12.5px;
+  display: flex; flex-direction: column; gap: 3px; pointer-events: none; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3); min-width: 200px; z-index: 2; }
+.lc-tip span { display: flex; align-items: center; gap: 6px; } .lc-tip span b { margin-left: auto; } .lc-tip i { width: 8px; height: 8px; border-radius: 50%; }
+.lc-tip small { color: #94a3b8; margin-top: 4px; max-width: 260px; }
+.lc-legend { list-style: none; margin: 0; padding: 10px 16px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 14px; }
+.lc-legend li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.lc-legend button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: none; border: 0; padding: 2px 0; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-legend button.off { color: var(--dim); text-decoration: line-through; } .lc-legend button.off i { opacity: 0.3; }
+.lc-legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; } .lc-legend .heatword { margin: 0 0 0 auto; }
+@media (max-width: 640px) { .lc-label { font-size: 15px; } }
+.lc-legend { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.lc-legend button { flex: 1; } .lc-legend .heatword { white-space: nowrap; font-size: 11px; }
+.lc-label { font-size: 12.5px; }

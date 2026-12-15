@@ -134,6 +134,13 @@ Checks are shell commands run from the repository root. `human` means a person a
 | P6.1.6 | Mobile + attribution | At 390 px wide, no horizontal scroll on any page; the footer credits AA (link), Epoch (CC-BY) and Arena | `node web/e2e/mobile.mjs` |
 | P6.1.7 | Design review | A person signs off on the look | `human` |
 
+### P6.2 Live chart of top models — `chart`
+
+| Id | Title | Acceptance | Check |
+| --- | --- | --- | --- |
+| P6.2.1 | Chart series API | `/chart/top?n=&hours=&sector=` returns the current top-N models with their momentum points over the window, a `latest` timestamp, and excludes hidden items; tests on a synthetic series | `backend/.venv/bin/python -m pytest -q backend/tests/test_chart.py` |
+| P6.2.2 | Live chart on the market page | Browser walk: one line per top model with labels and a legend; hovering shows values with source and time; a new score inserted during the walk appears without a reload | `node web/e2e/livechart.mjs` |
+
 ## P7 — Digest and ship
 
 **In plain language:** the "closing bell". Once a day we write down the ten biggest moves, put them on a page and in an RSS feed, then publish the whole thing on Vercel and check it against the goals we set: enough sources, fresh enough, enough items, fast enough.

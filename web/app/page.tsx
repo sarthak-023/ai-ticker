@@ -10,6 +10,7 @@ import { T } from "@/components/I18n";
 import type { Key } from "@/lib/i18n-dict";
 import { SectorIcon } from "@/components/icons";
 import { TapeFeed } from "@/components/Tape";
+import LiveChart from "@/components/LiveChart";
 import { api, type Board, type Sector, type TapeEvent } from "@/lib/api";
 import { SECTOR_LABEL, signed } from "@/lib/format";
 
@@ -26,13 +27,14 @@ async function Market({ searchParams }: { searchParams: PageProps<"/">["searchPa
   const sp = await searchParams;
   const sector = typeof sp.sector === "string" ? sp.sector : undefined;
   const q = sector ? `?sector=${encodeURIComponent(sector)}&limit=12` : "?limit=12";
-  const [sectors, top, gainers, fresh, talked, tape] = await Promise.all([
+  const [sectors, top, gainers, fresh, talked, tape, chart] = await Promise.all([
     api<{ sectors: Sector[] }>("/sectors"),
     api<Board>(`/boards/top${q}`),
     api<Board>(`/boards/gainers${q}`),
     api<Board>(`/boards/new${q}`),
     api<Board>(`/boards/talked${q}`),
     api<{ events: TapeEvent[] }>(`/tape?limit=60${sector ? `&sector=${sector}` : ""}`),
+    api<Parameters<typeof LiveChart>[0]["initial"]>(`/chart/top?n=8&hours=48${sector ? `&sector=${sector}` : ""}`),
   ]);
   if (!sectors || !top) return <p className="panel pad">The market data service is not reachable right now. Please try again in a minute.</p>;
   const total = sectors.sectors.reduce((a, s) => a + s.tickers, 0);
@@ -82,6 +84,8 @@ async function Market({ searchParams }: { searchParams: PageProps<"/">["searchPa
           ))}
         </div>
       </section>
+
+      <Reveal className="chart-wrap"><LiveChart initial={chart} sector={sector} /></Reveal>
 
       <div className="main2">
         <Reveal className="panel">

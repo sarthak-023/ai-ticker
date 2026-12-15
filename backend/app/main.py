@@ -550,3 +550,9 @@ def vote(v: VoteIn, con=Depends(db)):
 
 
 
+
+
+@app.get("/chart/top")
+def chart_top(n: int = Query(8, ge=1, le=15), hours: int = Query(48, ge=1, le=720), sector: str | None = None, con=Depends(db)):
+    from app import chart
+    return chart.top_series(con, n, hours, sector)       # not cached: the chart is the live view
