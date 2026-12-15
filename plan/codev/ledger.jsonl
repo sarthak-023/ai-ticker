@@ -1,0 +1,6 @@
+{"ts": "2026-12-15T06:48:24+00:00", "actor": "Talha Khan", "verb": "tick", "uid": "T0.1.1", "text": "check passed: python3 -I plan/test_plan_ledger.py"}
+{"ts": "2026-12-15T06:48:25+00:00", "actor": "Talha Khan", "verb": "check_failed", "uid": "T0.1.2", "text": "check failed (exit 1): wrote /tmp/tmp.pLQj3QSSbT/B.md\n/tmp/tmp.pLQj3QSSbT/B.md plan/BUILDPLAN.md differ: byte 26, line 1"}
+{"ts": "2026-12-15T06:48:25+00:00", "actor": "Talha Khan", "verb": "tick", "uid": "T0.1.5", "text": "check passed: curl -fsS http://127.0.0.1:7331/healthz"}
+{"ts": "2026-12-15T06:48:36+00:00", "actor": "Talha Khan", "verb": "note", "uid": "T0.1.2", "text": "check fixed: it inherited the arc's ledger env; now runs with a clean env (env -i)"}
+{"ts": "2026-12-15T06:48:36+00:00", "actor": "Talha Khan", "verb": "tick", "uid": "T0.1.2", "text": "check passed: t=$(mktemp -d) && cp plan/tasks.db $t/ && env -i PATH=\"$PATH\" PHASEDOC_DB=$t/tasks.db PHASEDOC_MIRROR=$t/B.md python3 -I plan/plan.py mirror && cmp $t/B.md plan/BUILDPLAN.md"}
+{"ts": "2026-12-15T06:48:37+00:00", "actor": "Talha Khan", "verb": "tick", "uid": "T0.1.4", "text": "check passed: plan/codev/checks/github.sh notes"}

@@ -1,0 +1,17 @@
+[
+  {"group": "This arc", "items": [
+    {"label": "Plan of record", "href": "https://github.com/sarthak-023/ai-ticker/blob/main/plan/codev/PLAN.md"},
+    {"label": "Seed task list", "href": "https://github.com/sarthak-023/ai-ticker/blob/main/plan/codev/TASKS.md"},
+    {"label": "Buildplan mirror (generated)", "href": "https://github.com/sarthak-023/ai-ticker/blob/main/plan/codev/BUILDPLAN.md"},
+    {"label": "Ledger (every change, one line)", "href": "https://github.com/sarthak-023/ai-ticker/blob/main/plan/codev/ledger.jsonl"},
+    {"label": "Spike findings notes", "href": "https://github.com/sarthak-023/ai-ticker/tree/main/plan/codev/spikes"}]},
+  {"group": "Product", "items": [
+    {"label": "Live site", "href": "https://ai-ticker.vercel.app"},
+    {"label": "Live API sources health", "href": "https://ai-ticker-api.vercel.app/sources"},
+    {"label": "Code repository", "href": "https://github.com/sarthak-023/ai-ticker"},
+    {"label": "Sarthak's build arc P1–P9", "href": "https://github.com/sarthak-023/ai-ticker/blob/main/plan/BUILDPLAN.md"}]},
+  {"group": "Notes (private repo, both have access)", "items": [
+    {"label": "Notes vault repository", "href": "https://github.com/TalhaKhan-WN/ai-ticker-vault-notes"},
+    {"label": "Security audit 2026-12-15", "href": "https://github.com/TalhaKhan-WN/ai-ticker-vault-notes/blob/main/Docs/Reference%20-%20Security%20Audit%202026-12-15.md"},
+    {"label": "Model Hub integration spec", "href": "https://github.com/TalhaKhan-WN/ai-ticker-vault-notes/blob/main/Docs/Spec%20-%20Model%20Hub%20Integration.md"}]}
+]
