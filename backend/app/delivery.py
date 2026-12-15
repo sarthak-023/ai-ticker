@@ -8,6 +8,27 @@ from email.message import EmailMessage
 
 from psycopg.types.json import Jsonb
 
+from app.errors import safe_error
+
+
+def api_base():
+    """Public address of this API, for links in emails (PUBLIC_API_URL; local default)."""
+    return os.environ.get("PUBLIC_API_URL", "http://127.0.0.1:7110").rstrip("/")
+
+
+def mail_on():
+    return all(os.environ.get(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"))
+
+
+def may_send_confirm(con, email, kind):
+    """At most one confirmation email per address per hour, newsletter and alerts together (audit 2, 3).
+    shortcut: check-then-insert; parallel requests could send two in the same second. Fine at this scale."""
+    con.execute("DELETE FROM mail_sends WHERE ts < now() - interval '1 day'")
+    if con.execute("SELECT 1 FROM mail_sends WHERE email=%s AND ts > now() - interval '1 hour'", (email,)).fetchone():
+        return False
+    con.execute("INSERT INTO mail_sends (email, kind) VALUES (%s,%s)", (email, kind))
+    return True
+
 
 def telegram_send(client, chat, text):
     tok = os.environ["TELEGRAM_BOT_TOKEN"]
@@ -26,9 +47,10 @@ def email_send(to, subject, body):
 
 def deliver(con, client=None, tg=telegram_send, mail=email_send):
     tg_on = bool(os.environ.get("TELEGRAM_BOT_TOKEN"))
-    mail_on = all(os.environ.get(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"))
+    email_on = mail_on()
     sent = {"telegram": 0, "email": 0}
-    rows = con.execute("""SELECT h.rule_id, h.key, h.title, h.url, h.delivered, d.email, d.telegram_chat FROM alert_hits h
+    # d.email holds confirmed addresses only (an unconfirmed one waits in d.email_pending)
+    rows = con.execute("""SELECT h.rule_id, h.key, h.title, h.url, h.delivered, d.email, d.email_token, d.telegram_chat FROM alert_hits h
                           JOIN alert_rules r ON r.id=h.rule_id JOIN devices d ON d.token=r.token""").fetchall()
     for h in rows:
         done = dict(h["delivered"])
@@ -37,12 +59,13 @@ def deliver(con, client=None, tg=telegram_send, mail=email_send):
             try:
                 tg(client, h["telegram_chat"], f"ai-ticker alert: {text}"); done["telegram"] = True; sent["telegram"] += 1
             except Exception as e:  # noqa: BLE001
-                print("telegram:", e)
-        if mail_on and h["email"] and not done.get("email"):
+                print("telegram:", safe_error(e))          # the bot token is in Telegram's URL
+        if email_on and h["email"] and not done.get("email"):
+            stop = f"\n\nStop these emails: {api_base()}/alerts/email/stop?token={h['email_token']}"
             try:
-                mail(h["email"], f"ai-ticker alert: {h['title'][:80]}", text); done["email"] = True; sent["email"] += 1
+                mail(h["email"], f"ai-ticker alert: {h['title'][:80]}", text + stop); done["email"] = True; sent["email"] += 1
             except Exception as e:  # noqa: BLE001
-                print("email:", e)
+                print("email:", safe_error(e))
         if done != dict(h["delivered"]):
             con.execute("UPDATE alert_hits SET delivered=%s WHERE rule_id=%s AND key=%s", (Jsonb(done), h["rule_id"], h["key"]))
     con.commit()

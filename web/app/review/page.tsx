@@ -17,7 +17,9 @@ export default function Review() {
 
 async function List() {
   await connection();
-  const d = await api<{ unmatched: { alias: string; source: string }[] }>("/review/aliases");
+  // Maintainer-only route: the secret is read on the server (never NEXT_PUBLIC), so it never reaches a browser.
+  const d = await api<{ unmatched: { alias: string; source: string }[] }>("/review/aliases",
+    process.env.INGEST_SECRET ? { Authorization: `Bearer ${process.env.INGEST_SECRET}` } : {});
   const rows = d?.unmatched ?? [];
   return (
     <section className="panel cmp" data-testid="review">

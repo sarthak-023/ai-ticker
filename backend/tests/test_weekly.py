@@ -38,3 +38,34 @@ def test_signup_double_opt_in(con, monkeypatch):
         weekly.subscribe(con, "not-an-email"); raise AssertionError
     except ValueError:
         pass
+
+
+def _smtp_on(monkeypatch):
+    for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"):
+        monkeypatch.setenv(k, "x")
+
+
+def test_confirm_resend_limit(con, monkeypatch):
+    """T1.5.1: one confirmation email per address per hour, however often the form is sent; the first link stays valid."""
+    _smtp_on(monkeypatch)
+    sent = []
+    statuses = [weekly.subscribe(con, "me@example.com", send=lambda *a: sent.append(a))["status"] for _ in range(5)]
+    assert statuses == ["confirm-sent"] + ["confirm-pending"] * 4 and len(sent) == 1
+    tok = con.execute("SELECT token FROM subscribers").fetchone()["token"]
+    assert tok in sent[0][2]                                                    # the one link sent still works
+    assert weekly.subscribe(con, "other@example.com", send=lambda *a: sent.append(a))["status"] == "confirm-sent"
+    con.execute("UPDATE mail_sends SET ts = now() - interval '61 minutes'")
+    assert weekly.subscribe(con, "me@example.com", send=lambda *a: sent.append(a))["status"] == "confirm-sent"
+
+
+def test_unsubscribe(con, monkeypatch):
+    """T1.5.2: every email carries an unsubscribe link, and the link removes the address."""
+    _smtp_on(monkeypatch)
+    sent = []
+    weekly.subscribe(con, "me@example.com", send=lambda *a: sent.append(a))
+    assert "/unsubscribe?token=" in sent[0][2]
+    unsub = sent[0][2].split("/unsubscribe?token=")[1].split()[0]
+    c = client_for(con)
+    assert c.get(f"/unsubscribe?token={unsub}").json() == {"unsubscribed": True}
+    assert con.execute("SELECT count(*) AS n FROM subscribers").fetchone()["n"] == 0
+    assert c.get(f"/unsubscribe?token={unsub}").status_code == 404

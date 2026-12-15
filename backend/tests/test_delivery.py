@@ -23,7 +23,9 @@ def test_rss_always(con):
     root = ET.fromstring(delivery.rss(con, tok, "https://site"))
     assert root.find("channel/item/title").text == "New listing: V <video>"
     con.commit()
-    r = client_for(con).get(f"/alerts/feed/{tok}.xml")
+    feed = con.execute("SELECT feed_token FROM devices WHERE token=%s", (tok,)).fetchone()["feed_token"]
+    con.commit()
+    r = client_for(con).get(f"/alerts/feed/{feed}.xml")                 # the feed's own code, not the device token
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/rss+xml")
 
 

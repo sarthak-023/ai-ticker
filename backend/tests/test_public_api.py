@@ -7,7 +7,6 @@ def test_keys_and_rate_limit(con, monkeypatch):
     k = keys.create(con, "test", per_minute=3)
     con.commit()
     c = client_for(con)
-    keys._hits.clear()
     assert c.get("/v1/tape").status_code == 401
     assert c.get("/v1/tape", headers={"X-API-Key": "nope"}).status_code == 401
     codes = [c.get("/v1/boards/top", headers={"X-API-Key": k}).status_code for _ in range(4)]
@@ -35,3 +34,16 @@ def test_digest_script_endpoint(con):
     con.commit()
     r = client_for(con).get("/digest/2026-12-14/script").json()
     assert r["writer"] in ("template", "claude") and "STORY 1" in r["script"]
+
+
+def test_rate_limit_shared_across_processes(con):
+    """T1.6.1: two app instances (two connections, as two Vercel functions would have) share one count."""
+    from app.db import connect, url
+    k = keys.create(con, "shared", per_minute=4)
+    con.commit()
+    other = connect(url(test=True)); other.autocommit = True
+    try:
+        assert [keys.allow(c, k, 4) for c in (con, other, con, other, con)] == [True, True, True, True, False]
+    finally:
+        other.close()
+    assert con.execute("SELECT n FROM api_hits WHERE key=%s", (k,)).fetchone()["n"] == 5
