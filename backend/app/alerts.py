@@ -6,9 +6,32 @@ alert_hits (primary key rule+key), so a rule never fires twice for the same thin
   new_benchmark      a watched model gets a new benchmark score
   watched_trending   a watched model trends, lists or is discussed
 """
+import hashlib
+import hmac
+import os
 import secrets
 
 KINDS = ("listing_in_sector", "price_drop", "new_benchmark", "watched_trending")
+MAX_RULES = 50                      # per device (audit 4): enough for a person, not for filling the database
+
+
+def ip_hash(ip):
+    """Client addresses are kept only as a keyed hash, and only for a day."""
+    return hmac.new(os.environ.get("INGEST_SECRET", "ai-ticker").encode(), ip.encode(), hashlib.sha256).hexdigest()
+
+
+def allow_new_device(con, ip, per_hour=None):
+    """At most DEVICES_PER_HOUR (default 20) new devices per client address per hour (audit 4).
+    shortcut: count-then-insert can let a burst of parallel requests past the limit by a few; use a lock if abused."""
+    per_hour = per_hour or int(os.environ.get("DEVICES_PER_HOUR", "20"))
+    h = ip_hash(ip)
+    con.execute("DELETE FROM device_creations WHERE ts < now() - interval '1 day'")
+    n = con.execute("SELECT count(*) AS n FROM device_creations WHERE ip_hash=%s AND ts > now() - interval '1 hour'",
+                    (h,)).fetchone()["n"]
+    if n >= per_hour:
+        return False
+    con.execute("INSERT INTO device_creations (ip_hash) VALUES (%s)", (h,))
+    return True
 
 
 def new_device(con):
@@ -27,6 +50,8 @@ def add_rule(con, token, kind, sector=None, ticker_id=None, threshold=None):
         raise ValueError("choose a model")
     if kind == "price_drop":
         threshold = threshold or 10
+    if con.execute("SELECT count(*) AS n FROM alert_rules WHERE token=%s", (token,)).fetchone()["n"] >= MAX_RULES:
+        raise ValueError(f"a device can have at most {MAX_RULES} alerts; delete one first")
     r = con.execute("""INSERT INTO alert_rules (token, kind, sector, ticker_id, threshold) VALUES (%s,%s,%s,%s,%s) RETURNING id""",
                     (token, kind, sector, ticker_id, threshold)).fetchone()
     con.commit()

@@ -18,6 +18,7 @@ const KINDS = [
 export default function Alerts() {
   const t = useT();
   const [token, setToken] = useState("");
+  const [feedToken, setFeedToken] = useState("");
   const [rules, setRules] = useState<Rule[]>([]);
   const [hits, setHits] = useState<Hit[]>([]);
   const [kind, setKind] = useState("listing_in_sector");
@@ -31,8 +32,8 @@ export default function Alerts() {
   const seen = useRef<Set<string>>(new Set());
 
   const load = useCallback(async (tok: string) => {
-    const d = await (await fetch(`${PUBLIC_API}/alerts?token=${tok}`)).json();
-    setRules(d.rules); setHits(d.hits);
+    const d = await (await fetch(`${PUBLIC_API}/alerts`, { headers: { "X-Device-Token": tok } })).json();
+    setRules(d.rules); setHits(d.hits); setFeedToken(d.feed_token ?? "");
     if (notify && "Notification" in window && Notification.permission === "granted") {
       for (const h of d.hits as Hit[]) {
         const id = `${h.rule_id}:${h.key}`;
@@ -61,8 +62,9 @@ export default function Alerts() {
     if (!r.ok) { setMsg((await r.json()).detail ?? "Could not create the alert."); return; }
     setMsg("Alert created."); setModel(null); setQ(""); load(token);
   };
-  const remove = async (id: number) => { await fetch(`${PUBLIC_API}/alerts/${id}?token=${token}`, { method: "DELETE" }); load(token); };
-  const feed = token ? `${PUBLIC_API}/alerts/feed/${token}.xml` : "";
+  const remove = async (id: number) => { await fetch(`${PUBLIC_API}/alerts/${id}`, { method: "DELETE", headers: { "X-Device-Token": token } }); load(token); };
+  // The feed has its own code: the device token never goes into a URL.
+  const feed = feedToken ? `${PUBLIC_API}/alerts/feed/${feedToken}.xml` : "";
   const describe = (r: Rule) => r.kind === "listing_in_sector" ? `New listing in ${SECTOR_LABEL[r.sector ?? ""] ?? r.sector}`
     : r.kind === "price_drop" ? `${r.ticker_name ?? r.ticker_id} gets at least ${r.threshold}% cheaper`
     : r.kind === "new_benchmark" ? `New benchmark score for ${r.ticker_name ?? r.ticker_id}` : `${r.ticker_name ?? r.ticker_id} is trending or discussed`;

@@ -31,3 +31,24 @@ def test_ticker_search_sectors(con):
     assert [x["id"] for x in c.get("/search?q=Model 2").json()["tickers"]] == ["t2"]
     s = {x["sector"]: x for x in c.get("/sectors").json()["sectors"]}
     assert s["llm"]["tickers"] == 2 and s["llm"]["leader"] == "t0"
+
+
+def test_admin_routes_need_secret(con, monkeypatch):
+    """T1.6.2: the review list needs the ingest secret; the API docs are off when VERCEL_ENV is production."""
+    import importlib
+    import sys
+    from fastapi.testclient import TestClient
+    monkeypatch.setenv("INGEST_SECRET", "s3cret")
+    c = client_for(con)
+    assert c.get("/review/aliases").status_code == 401
+    assert c.get("/review/aliases", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert c.get("/review/aliases", headers={"Authorization": "Bearer s3cret"}).status_code == 200
+    assert c.get("/docs").status_code == 200                                   # local: docs stay on
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    prod = importlib.reload(sys.modules["app.main"])
+    try:
+        pc = TestClient(prod.app)
+        assert pc.get("/docs").status_code == 404 and pc.get("/openapi.json").status_code == 404
+    finally:
+        monkeypatch.delenv("VERCEL_ENV")
+        importlib.reload(sys.modules["app.main"])

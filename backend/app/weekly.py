@@ -1,7 +1,6 @@
 """The weekly newsletter: the week's top moves (same mix as the daily digest over 7 days), one row per ISO week.
 Sign-up stores the email with a token; when SMTP is configured a confirmation link is sent (double opt-in),
 otherwise the address waits unconfirmed and nothing is sent."""
-import os
 import re
 import secrets
 
@@ -27,20 +26,35 @@ def run(con, now):
 
 
 def subscribe(con, email, send=None):
+    """Double opt-in. Signing up again keeps the first link valid, and at most one confirmation email goes to an
+    address per hour (audit 3); every email carries an unsubscribe link."""
+    from app import delivery
     email = email.strip().lower()
     if not EMAIL.match(email):
         raise ValueError("That does not look like an email address.")
-    token = secrets.token_urlsafe(16)
-    con.execute("INSERT INTO subscribers (email, token) VALUES (%s,%s) ON CONFLICT (email) DO UPDATE SET token=excluded.token WHERE NOT subscribers.confirmed",
-                (email, token))
+    con.execute("INSERT INTO subscribers (email, token) VALUES (%s,%s) ON CONFLICT (email) DO NOTHING",
+                (email, secrets.token_urlsafe(16)))
+    row = con.execute("SELECT token, unsub_token, confirmed FROM subscribers WHERE email=%s", (email,)).fetchone()
     con.commit()
-    mail_on = all(os.environ.get(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"))
-    if mail_on:
-        from app.delivery import email_send
-        site = os.environ.get("SITE_URL", "http://127.0.0.1:7111")
-        (send or email_send)(email, "Confirm your ai-ticker weekly", f"Confirm your subscription: {site}/api/subscribe/confirm?token={token}")
-        return {"status": "confirm-sent"}
-    return {"status": "saved", "note": "Email sending is not switched on yet; we will ask you to confirm when it is."}
+    if row["confirmed"]:
+        return {"status": "already-confirmed"}
+    if not delivery.mail_on():
+        return {"status": "saved", "note": "Email sending is not switched on yet; we will ask you to confirm when it is."}
+    if not delivery.may_send_confirm(con, email, "weekly"):
+        con.commit()
+        return {"status": "confirm-pending", "note": "We sent a confirmation email in the last hour; please check your inbox."}
+    con.commit()
+    api = delivery.api_base()
+    (send or delivery.email_send)(email, "Confirm your ai-ticker weekly",
+                                  f"Confirm your subscription: {api}/subscribe/confirm?token={row['token']}\n\n"
+                                  f"Did not sign up, or changed your mind? Unsubscribe: {api}/unsubscribe?token={row['unsub_token']}")
+    return {"status": "confirm-sent"}
+
+
+def unsubscribe(con, unsub_token):
+    cur = con.execute("DELETE FROM subscribers WHERE unsub_token=%s", (unsub_token,))
+    con.commit()
+    return cur.rowcount == 1
 
 
 def confirm(con, token):

@@ -11,6 +11,7 @@ import httpx
 from app import alerts, delivery, enrich, hype, quality, score, translate
 from app.adapters import arena, bench_openrouter, civitai, epoch, feeds, github, hf, hfevals, hn, keyed, modelscope, openrouter, reddit
 from app.db import connect
+from app.errors import safe_error
 
 SOURCES = {
     "hf": lambda c, now: hf.fetch(c),
@@ -48,7 +49,7 @@ def run_bench(con, client=None, now=None):
             out["ok"] = True
         except Exception as e:  # noqa: BLE001
             con.rollback()
-            out = {"ok": False, "error": f"{type(e).__name__}: {e}"[:300]}
+            out = {"ok": False, "error": safe_error(e)}
         out["secs"] = round(time.monotonic() - t0, 1)
         report[name] = out
         print(f"{name:16s} {out}")
@@ -78,7 +79,7 @@ def run(con, only=None, client=None, now=None):
             out["ok"] = True
         except Exception as e:  # noqa: BLE001 - isolate each source
             con.rollback()
-            out = {"ok": False, "error": f"{type(e).__name__}: {e}"[:300]}
+            out = {"ok": False, "error": safe_error(e)}
         out["secs"] = round(time.monotonic() - t0, 1)
         report[name] = out
         print(f"{name:11s} {out}")
