@@ -32,7 +32,8 @@ def test_new_event_reaches_client_within_15s(con, monkeypatch):
     monkeypatch.setattr(main, "HEARTBEAT", 1.0)
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(main.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
-    threading.Thread(target=server.run, daemon=True).start()
+    th = threading.Thread(target=server.run, daemon=True)
+    th.start()
     while not server.started:
         time.sleep(0.05)
 
@@ -54,6 +55,7 @@ def test_new_event_reaches_client_within_15s(con, monkeypatch):
                 got = json.loads(line[6:]); break
     elapsed = time.monotonic() - t0
     server.should_exit = True
+    th.join(timeout=15)                             # let in-flight stream reads finish before the next test drops the schema
     assert got and got["id"] == "late-paper" and got["ticker_name"] == "Model 0"
     assert elapsed < 15 and beats >= 1
 
@@ -73,7 +75,8 @@ def test_idle_streams_do_not_starve_other_requests(con, monkeypatch):
     main.app.dependency_overrides[main.stream_db] = lambda: factory
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(main.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
-    threading.Thread(target=server.run, daemon=True).start()
+    th = threading.Thread(target=server.run, daemon=True)
+    th.start()
     while not server.started:
         time.sleep(0.05)
     clients = [httpx.Client(timeout=30) for _ in range(60)]
@@ -86,6 +89,7 @@ def test_idle_streams_do_not_starve_other_requests(con, monkeypatch):
     for s in streams:
         s.__exit__(None, None, None)
     server.should_exit = True
+    th.join(timeout=15)                             # let in-flight stream reads finish before the next test drops the schema
     assert r.status_code == 200 and took < 2, took
 
 
@@ -106,7 +110,8 @@ def test_stream_bounds(con, monkeypatch):
     monkeypatch.setattr(main, "STREAM_MAX", 2.0)
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(main.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
-    threading.Thread(target=server.run, daemon=True).start()
+    th = threading.Thread(target=server.run, daemon=True)
+    th.start()
     while not server.started:
         time.sleep(0.05)
     took = {}
@@ -117,4 +122,5 @@ def test_stream_bounds(con, monkeypatch):
                 pass
         took[q] = time.monotonic() - t0
     server.should_exit = True
+    th.join(timeout=15)                             # let in-flight stream reads finish before the next test drops the schema
     assert all(t < 6 for t in took.values()), took        # ended by the cap (2 s + one poll), not after 600 s
