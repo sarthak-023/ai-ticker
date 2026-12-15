@@ -230,12 +230,34 @@ def _run_ingest():
     _cache.clear()
 
 
+def _run_mode(mode):
+    from app.db import connect
+    from app import ingest
+    with connect() as con:
+        if mode == "bench":
+            return ingest.run_bench(con)
+        if mode == "digest":
+            from datetime import datetime, timezone
+            from app import digest, weekly
+            now = datetime.now(timezone.utc)
+            return {"digest": digest.run(con, now), "weekly": weekly.run(con, now)}
+        return ingest.run(con)
+
+
 @app.post("/ingest/run", status_code=202)
-def ingest_run(background: BackgroundTasks, authorization: str = Header(default="")):
+def ingest_run(background: BackgroundTasks, authorization: str = Header(default=""), mode: str = "data", wait: bool = False):
+    """Start an ingest. `wait=true` runs it inside this request (serverless: work after the response may be frozen),
+    so the caller gets the result; `mode` is data | bench | digest."""
     secret = os.environ.get("INGEST_SECRET", "")
     given = authorization.removeprefix("Bearer ").strip()
     if not secret or not hmac.compare_digest(given.encode(), secret.encode()):
         raise HTTPException(401, "bad or missing ingest secret")
+    if mode not in ("data", "bench", "digest"):
+        raise HTTPException(400, "mode must be data, bench or digest")
+    if wait:
+        report = _run_mode(mode)
+        _cache.clear()
+        return {"done": True, "mode": mode, "report": jsonable_encoder(report)}
     background.add_task(_run_ingest)
     return {"started": True}
 
@@ -556,3 +578,17 @@ def vote(v: VoteIn, con=Depends(db)):
 def chart_top(n: int = Query(8, ge=1, le=15), hours: int = Query(48, ge=1, le=720), sector: str | None = None, con=Depends(db)):
     from app import chart
     return chart.top_series(con, n, hours, sector)       # not cached: the chart is the live view
+
+
+
+@app.get("/cron/{mode}")
+def cron(mode: str, authorization: str = Header(default="")):
+    """Vercel Cron (GET, `Authorization: Bearer $CRON_SECRET`). Hobby plans allow one run per job per day."""
+    secret = os.environ.get("CRON_SECRET", "")
+    if not secret or not hmac.compare_digest(authorization.removeprefix("Bearer ").strip().encode(), secret.encode()):
+        raise HTTPException(401, "bad or missing cron secret")
+    if mode not in ("data", "bench", "digest"):
+        raise HTTPException(404, "unknown cron job")
+    report = _run_mode(mode)
+    _cache.clear()
+    return {"done": True, "mode": mode, "report": jsonable_encoder(report)}

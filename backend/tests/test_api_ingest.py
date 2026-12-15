@@ -31,3 +31,12 @@ def test_board_cache_ttl(con, monkeypatch):
     assert len(calls) == 2                       # recomputed after the TTL
     c.get("/boards/top?sector=llm")
     assert len(calls) == 3                       # different key
+
+
+def test_cron_requires_secret(con, monkeypatch):
+    c = client_for(con)
+    monkeypatch.setattr(main, "_run_mode", lambda m: {"ran": m})
+    monkeypatch.setenv("CRON_SECRET", "cs")
+    assert c.get("/cron/data").status_code == 401
+    assert c.get("/cron/data", headers={"Authorization": "Bearer cs"}).json()["report"] == {"ran": "data"}
+    assert c.get("/cron/nope", headers={"Authorization": "Bearer cs"}).status_code == 404

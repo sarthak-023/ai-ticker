@@ -2,7 +2,29 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "functions": {
-    "api/index.py": { "maxDuration": 300, "excludeFiles": "{tests/**,.venv/**,scripts/**}" }
+    "api/index.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{tests/**,.venv/**,scripts/**}"
+    }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/cron/data",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/cron/bench",
+      "schedule": "20 6 * * *"
+    },
+    {
+      "path": "/cron/digest",
+      "schedule": "5 18 * * *"
+    }
+  ]
 }
